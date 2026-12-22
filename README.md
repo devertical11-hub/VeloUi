@@ -1,0 +1,59 @@
+# Velo
+
+A dark, animated UI library for Roblox.
+
+```lua
+local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/Velo.lua"))()
+```
+
+See [`example.lua`](example.lua) for a full script.
+
+## API
+
+| Call | Notes |
+|---|---|
+| `Velo:CreateWindow(options)` | `Name`, `LoadingTitle`, `LoadingSubtitle`, `Theme`, `ToggleUIKeybind`, `Profiles`, `ConfigurationSaving`, `KeySystem`, `KeySettings`, `Discord` |
+| `Velo:Notify(options)` | `Title`, `Content`, `Duration`, `Actions = {{Name, Callback}}` |
+| `Window:CreateTabGroup(name)` / `CreateTab(name, icon)` | `icon` is `"home"`, `"drop"`, `"sliders"`, `"search"`, `"target"`, `"run"`, `"list"`, `"brush"`, `"settings"`, `"save"`, `"code"`, `"document"`, or an asset id |
+| `Tab:CreateSection(name)` | Following elements go into this section |
+| `CreateButton`, `CreateToggle`, `CreateSlider`, `CreateInput` | Toggle: `Style = "Checkbox"` for a checkbox |
+| `CreateDropdown`, `CreateKeybind`, `CreateColorPicker` | Dropdown: `MultipleOptions`; Keybind: `HoldToInteract` |
+| `CreateLabel`, `CreateParagraph`, `CreateDivider` | |
+| `element:Set(value)`, `element:SetVisible(bool)` | Dropdown also has `Refresh(options)` |
+| `element:AddOptions()` | Returns a side panel; add toggles and sliders to it |
+| `Window:LoadConfiguration()`, `SaveConfiguration()`, `ResetConfiguration()` | Call load after creating all elements |
+| `Window:SetTheme(name)`, `SetVisibility(bool)`, `Minimize()`, `Destroy()` | |
+
+Config files are written only where `writefile` exists. Elsewhere (for example Roblox Studio) settings last for the session.
+In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
+
+## Assets
+
+Upload the `assets` folder together with `Velo.lua`, and set `Velo.AssetsURL` to its raw URL.
+Icons from `assets/icons/*.png` are embedded in `Velo.lua` as Base64 by the build script. The Inter font is downloaded from `assets/fonts`.
+Both need `getcustomasset`; without it the font falls back to Gotham and icons need `rbxassetid://` entries in `Velo.Icons`.
+
+Inter is licensed under the SIL Open Font License 1.1.
+
+## Development
+
+Edit the files in `src`, then rebuild `Velo.lua`:
+
+```sh
+python tools/build.py
+```
+
+`Velo.lua` is generated. Changes made to it directly are overwritten by the next build.
+
+| Folder | Contents |
+|---|---|
+| `src/core` | Library table, theme painting, root GUI, connections |
+| `src/config` | Theme colors |
+| `src/util` | Instance creation, tweening, layout, storage |
+| `src/assets` | Icon and font loading |
+| `src/components` | Internal widgets such as button, popup, checkmark |
+| `src/elements` | One file per `Create...` element |
+| `src/overlays` | Notification, dialogs, loading screen, key system, Discord prompt |
+| `src/window` | Window creation, tabs, search, appearance, configuration, input |
+
+To add a file, load it with `import("folder/name")`. To add an element, also add its `import` line to `src/window/tabs.lua`.
