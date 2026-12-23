@@ -222,10 +222,11 @@ modules["core/screen"] = function()
 		screen.toasts = new("Frame", {
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, -16, 1, -16),
-			Size = UDim2.new(0, 280, 1, -32),
+			Size = UDim2.new(0, 300, 1, -32),
 			BackgroundTransparency = 1,
 			ZIndex = 30,
 		}, screen.gui)
+		screen.toastScale = new("UIScale", {}, screen.toasts)
 		list(screen.toasts, 8).VerticalAlignment = Enum.VerticalAlignment.Bottom
 	end
 
@@ -246,6 +247,103 @@ modules["util/tween"] = function()
 	end
 
 	return tween
+end
+
+modules["util/fade"] = function()
+	local tween = import("util/tween")
+
+	local states = setmetatable({}, { __mode = "k" })
+
+	local function properties(obj)
+		if obj:IsA("UIStroke") then
+			return { "Transparency" }
+		end
+		if not obj:IsA("GuiObject") then
+			return {}
+		end
+		local props = { "BackgroundTransparency" }
+		if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+			table.insert(props, "TextTransparency")
+		elseif obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+			table.insert(props, "ImageTransparency")
+		elseif obj:IsA("ScrollingFrame") then
+			table.insert(props, "ScrollBarImageTransparency")
+		end
+		return props
+	end
+
+	local function targets(root)
+		local found = root:GetDescendants()
+		table.insert(found, root)
+		return found
+	end
+
+	local function fade(root, shown, time)
+		local state = states[root]
+		if not state then
+			if shown then
+				return
+			end
+			state = { values = {} }
+			states[root] = state
+		end
+		local hidden = state.hidden
+		state.hidden = false
+		state.id = (state.id or 0) + 1
+		local id = state.id
+		for _, obj in ipairs(targets(root)) do
+			local saved = state.values[obj]
+			if not saved and not shown then
+				saved = {}
+				for _, prop in ipairs(properties(obj)) do
+					saved[prop] = obj[prop]
+				end
+				state.values[obj] = saved
+			end
+			local goal = {}
+			for prop, value in pairs(saved or {}) do
+				if not shown then
+					goal[prop] = 1
+				elseif not hidden or obj[prop] == 1 then
+					goal[prop] = value
+				end
+			end
+			if next(goal) then
+				if time == 0 then
+					for prop, value in pairs(goal) do
+						obj[prop] = value
+					end
+				else
+					tween(obj, goal, time)
+				end
+			end
+		end
+		task.delay(time, function()
+			if state.id ~= id then
+				return
+			end
+			if shown then
+				states[root] = nil
+			else
+				state.hidden = true
+			end
+		end)
+	end
+
+	local function reset(root)
+		local state = states[root]
+		if not state then
+			return
+		end
+		states[root] = nil
+		for obj, saved in pairs(state.values) do
+			for prop, value in pairs(saved) do
+				obj[prop] = value
+			end
+		end
+	end
+
+	return { to = fade, reset = reset }
 end
 
 modules["util/decorate"] = function()
@@ -346,14 +444,29 @@ modules["overlays/notify"] = function()
 	local screen = import("core/screen")
 	local new = import("util/create")
 	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
 	local label = import("components/label")
 	local buttons = import("components/button")
 	local run = import("util/run")
 
-	local corner, stroke, pad = decorate.corner, decorate.stroke, decorate.pad
+	local corner, pad = decorate.corner, decorate.pad
 	local button = buttons.create
+
+	local function bell(parent)
+		local badge = new("Frame", { Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 0.85, Theme = { BackgroundColor3 = "accent" } }, parent)
+		corner(badge, 11)
+		local function part(x, y, width, height, radius)
+			local piece = new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, height), Theme = { BackgroundColor3 = "accent" } }, badge)
+			corner(piece, radius)
+		end
+		part(16, 7, 2, 4, 1)
+		part(11, 10, 12, 14, 6)
+		part(11, 17, 12, 7, 1)
+		part(8, 22, 18, 3, 2)
+		part(15, 26, 4, 3, 2)
+	end
 
 	function Velo:Notify(options)
 		screen.ensure()
@@ -362,29 +475,33 @@ modules["overlays/notify"] = function()
 			Position = UDim2.fromScale(1.2, 0),
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 0.12,
 			Theme = { BackgroundColor3 = "pop" },
 		}, holder)
-		corner(card, 14)
-		stroke(card, "edge")
-		pad(card, 14, 12)
-		list(card, 4)
-		label(card, options.Title or "Notification", 14)
-		label(card, options.Content or "", 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+		corner(card, 16)
+		new("UIStroke", { Thickness = 1, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "edge" } }, card)
+		pad(card, 14, 14)
+		bell(card)
+		local body = new("Frame", { Position = UDim2.fromOffset(46, 0), Size = UDim2.new(1, -46, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
+		list(body, 5)
+		label(body, options.Title or "Notification", 15, "text", { Font = Enum.Font.GothamBold })
+		label(body, options.Content or "", 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
 
 		local closed = false
 		local function close()
-			if closed then
+			if closed or not holder.Parent then
 				return
 			end
 			closed = true
-			tween(card, { Position = UDim2.fromScale(1.2, 0) }, 0.25)
+			fade.to(card, false, 0.25)
+			tween(card, { Position = UDim2.fromScale(0.3, 0) }, 0.25)
 			task.delay(0.26, function()
 				holder:Destroy()
 			end)
 		end
 
 		if options.Actions then
-			local row = new("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1 }, card)
+			local row = new("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1 }, body)
 			list(row, 6, true)
 			for _, action in ipairs(options.Actions) do
 				button(row, action.Name, 76).MouseButton1Click:Connect(function()
@@ -394,8 +511,13 @@ modules["overlays/notify"] = function()
 			end
 		end
 
+		local duration = options.Duration or 4
+		local track = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 0.6, Theme = { BackgroundColor3 = "edge" } }, body)
+		local timer = new("Frame", { Size = UDim2.fromScale(1, 1), Theme = { BackgroundColor3 = "accent" } }, track)
+		tween(timer, { Size = UDim2.fromScale(0, 1) }, duration, Enum.EasingStyle.Linear)
+
 		tween(card, { Position = UDim2.fromScale(0, 0) }, 0.35)
-		task.delay(options.Duration or 4, close)
+		task.delay(duration, close)
 	end
 end
 
@@ -403,6 +525,7 @@ modules["overlays/dialog"] = function()
 	local screen = import("core/screen")
 	local new = import("util/create")
 	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
 	local label = import("components/label")
@@ -411,13 +534,14 @@ modules["overlays/dialog"] = function()
 
 	local function dialog(title, note, height)
 		local shade = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 20 }, screen.gui)
-		local card = new("CanvasGroup", {
+		local card = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0.5, 16),
 			Size = UDim2.fromOffset(320, height),
-			GroupTransparency = 1,
+			Visible = false,
 			Theme = { BackgroundColor3 = "pop" },
 		}, shade)
+		new("UIScale", { Scale = screen.scale }, card)
 		corner(card, 18)
 		stroke(card, "edge")
 		pad(card, 20, 18)
@@ -425,10 +549,21 @@ modules["overlays/dialog"] = function()
 		label(card, title, 18)
 		label(card, note, 13, "sub", { TextWrapped = true, Size = UDim2.new(1, 0, 0, 34) })
 		tween(shade, { BackgroundTransparency = 0.35 })
-		tween(card, { GroupTransparency = 0, Position = UDim2.fromScale(0.5, 0.5) }, 0.3)
+		local closed = false
+		task.defer(function()
+			if closed then
+				return
+			end
+			card.Visible = true
+			fade.to(card, false, 0)
+			fade.to(card, true, 0.3)
+			tween(card, { Position = UDim2.fromScale(0.5, 0.5) }, 0.3)
+		end)
 		return card, function()
 			tween(shade, { BackgroundTransparency = 1 })
-			tween(card, { GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, 16) })
+			closed = true
+			fade.to(card, false, 0.22)
+			tween(card, { Position = UDim2.new(0.5, 0, 0.5, 16) })
 			task.delay(0.25, function()
 				shade:Destroy()
 			end)
@@ -626,6 +761,7 @@ modules["components/popup"] = function()
 	local screen = import("core/screen")
 	local new = import("util/create")
 	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local decorate = import("util/decorate")
 
 	local corner, stroke = decorate.corner, decorate.stroke
@@ -638,8 +774,10 @@ modules["components/popup"] = function()
 		end
 		popup = nil
 		p.catcher:Destroy()
-		tween(p.frame, { GroupTransparency = 1, Position = p.frame.Position - UDim2.fromOffset(0, 6) }, 0.18)
+		fade.to(p.frame, false, 0.18)
+		tween(p.frame, { Position = p.frame.Position - UDim2.fromOffset(0, 6) }, 0.18)
 		task.delay(0.2, function()
+			fade.reset(p.frame)
 			if p.cleanup then
 				p.cleanup()
 			end
@@ -659,10 +797,9 @@ modules["components/popup"] = function()
 		x = math.clamp(x, 8, math.max(8, bounds.X - width * screen.scale - 8))
 		y = math.clamp(y, 8, math.max(8, bounds.Y - height * screen.scale - 8))
 
-		local frame = new("CanvasGroup", {
+		local frame = new("Frame", {
 			Position = UDim2.fromOffset(x - (toRight and 8 or 0), y - (toRight and 0 or 6)),
 			Size = UDim2.fromOffset(width, height),
-			GroupTransparency = 1,
 			ZIndex = 2,
 			Active = true,
 			Theme = { BackgroundColor3 = "pop" },
@@ -673,7 +810,9 @@ modules["components/popup"] = function()
 		local cleanup = build(frame)
 		popup = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 		tween(grow, { Scale = screen.scale }, 0.18)
-		tween(frame, { GroupTransparency = 0, Position = UDim2.fromOffset(x, y) }, 0.18)
+		fade.to(frame, false, 0)
+		fade.to(frame, true, 0.18)
+		tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
 		return catcher
 	end
 
@@ -738,7 +877,7 @@ modules["elements/container"] = function()
 		local text = label(left, name, 15, "text", { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X })
 		local right = new("Frame", {
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
+			Position = UDim2.new(1, -5, 0, 0),
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 		}, row)
@@ -789,7 +928,7 @@ modules["elements/container"] = function()
 					height += info.height
 				end
 				local shown = math.min(height, 320)
-				openPopup(dots, 230, shown, function(frame)
+				openPopup(dots, 260, shown, function(frame)
 					panel.Parent = scroller(frame, shown)
 					local holder = panel.Parent
 					panel.Visible = true
@@ -1595,7 +1734,7 @@ modules["window/tabs"] = function()
 		end
 		local title = label(b, name, 15, "text", { Position = UDim2.fromOffset(offset, 9), Size = UDim2.new(1, -offset, 0, 20) })
 
-		local page = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, self.pages)
+		local page = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, self.pages)
 		local scroll = new("ScrollingFrame", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
@@ -1608,7 +1747,7 @@ modules["window/tabs"] = function()
 		local columns = {}
 		for i = 1, 2 do
 			columns[i] = new("Frame", {
-				Position = UDim2.new((i - 1) * 0.5, (i - 1) * 6, 0, 0),
+				Position = UDim2.new((i - 1) * 0.5, (i - 1) * 2, 0, 0),
 				Size = UDim2.new(0.5, -10, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
@@ -1648,8 +1787,7 @@ modules["window/tabs"] = function()
 			tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 		end
 		tab.page.Position = UDim2.fromOffset(0, 10)
-		tab.page.GroupTransparency = 1
-		tween(tab.page, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
+		tween(tab.page, { Position = UDim2.new() }, 0.25)
 		self:_filter()
 	end
 end
@@ -1703,6 +1841,7 @@ modules["window/appearance"] = function()
 	local painter = import("core/theme")
 	local screen = import("core/screen")
 	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local popups = import("components/popup")
 	local Window = import("window/base")
 
@@ -1734,16 +1873,18 @@ modules["window/appearance"] = function()
 	Window.ModifyTheme = Window.SetTheme
 
 	function Window:SetVisibility(visible)
+		if self.destroyed then
+			return
+		end
 		closePopup()
 		self.visible = visible
-		self.opener.Visible = not visible
 		if visible then
 			self.frame.Visible = true
 		end
-		tween(self.frame, { GroupTransparency = visible and 0 or 1 }, 0.25)
-		tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.92) }, 0.3)
+		fade.to(self.frame, visible, 0.25)
+		tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.94) }, 0.25)
 		if not visible then
-			task.delay(0.3, function()
+			task.delay(0.26, function()
 				if not self.visible then
 					self.frame.Visible = false
 				end
@@ -1752,19 +1893,7 @@ modules["window/appearance"] = function()
 	end
 
 	function Window:Minimize()
-		closePopup()
-		self.minimized = not self.minimized
-		self.sidebar.Visible = true
-		self.pages.Visible = true
-		tween(self.frame, { Size = UDim2.fromOffset(900, self.minimized and 66 or 700) }, 0.35)
-		if self.minimized then
-			task.delay(0.35, function()
-				if self.minimized then
-					self.sidebar.Visible = false
-					self.pages.Visible = false
-				end
-			end)
-		end
+		self:SetVisibility(false)
 	end
 end
 
@@ -1842,6 +1971,7 @@ modules["window/destroy"] = function()
 	local screen = import("core/screen")
 	local connections = import("core/connections")
 	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local popups = import("components/popup")
 	local Window = import("window/base")
 
@@ -1854,8 +1984,8 @@ modules["window/destroy"] = function()
 		end
 		self.destroyed = true
 		closePopup()
-		tween(self.frame, { GroupTransparency = 1 }, 0.25)
-		tween(self.scale, { Scale = screen.scale * 0.9 }, 0.25)
+		fade.to(screen.gui, false, 0.22)
+		tween(self.scale, { Scale = screen.scale * 0.94 }, 0.25)
 		task.delay(0.3, function()
 			for _, c in ipairs(connections.list) do
 				c:Disconnect()
@@ -1870,6 +2000,37 @@ modules["window/destroy"] = function()
 	end
 end
 
+modules["components/meteor"] = function()
+	local new = import("util/create")
+	local decorate = import("util/decorate")
+
+	local corner = decorate.corner
+
+	local function meteor(parent, position)
+		local holder = new("Frame", { Position = position, Size = UDim2.fromOffset(32, 32), BackgroundTransparency = 1 }, parent)
+		local function streak(x, y, length, width)
+			local half = length / 2 * 0.7071
+			local bar = new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(x - half, y - half),
+				Size = UDim2.fromOffset(length, width),
+				Rotation = 45,
+				Theme = { BackgroundColor3 = "text" },
+			}, holder)
+			corner(bar, width)
+			new("UIGradient", { Transparency = NumberSequence.new(1, 0) }, bar)
+		end
+		streak(23, 23, 27, 5)
+		streak(29, 16, 18, 2)
+		streak(16, 29, 18, 2)
+		local head = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(23, 23), Size = UDim2.fromOffset(11, 11), Theme = { BackgroundColor3 = "text" } }, holder)
+		corner(head, 6)
+		return holder
+	end
+
+	return meteor
+end
+
 modules["window/layout"] = function()
 	local screen = import("core/screen")
 	local new = import("util/create")
@@ -1877,6 +2038,8 @@ modules["window/layout"] = function()
 	local list = import("util/layout")
 	local label = import("components/label")
 	local buttons = import("components/button")
+	local meteor = import("components/meteor")
+	local tween = import("util/tween")
 	local Velo = import("core/library")
 
 	local corner, stroke, pad = decorate.corner, decorate.stroke, decorate.pad
@@ -1884,13 +2047,14 @@ modules["window/layout"] = function()
 
 	local function buildLayout(window, options)
 		local viewport = workspace.CurrentCamera.ViewportSize
-		screen.scale = math.min(1, (viewport.X - 24) / 900, (viewport.Y - 24) / 700)
+		screen.scale = math.min(options.Scale or 1.2, (viewport.X - 24) / 900, (viewport.Y - 24) / 700)
+		screen.toastScale.Scale = math.clamp(screen.scale, 0.8, 1.2)
 
-		local frame = new("CanvasGroup", {
+		local frame = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0.5, -350 * screen.scale),
 			Size = UDim2.fromOffset(900, 700),
-			GroupTransparency = 1,
+			Visible = false,
 			Theme = { BackgroundColor3 = "base" },
 		}, screen.gui)
 		corner(frame, 26)
@@ -1899,19 +2063,24 @@ modules["window/layout"] = function()
 		window.scale = new("UIScale", { Scale = screen.scale * 0.92 }, frame)
 
 		local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
-		local logo = label(aside, options.Name or "Velo", 19, "text", { Position = UDim2.fromOffset(20, 20), Font = Enum.Font.GothamBold })
+		corner(aside, 26)
+		new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, aside)
+		local logo = new("Frame", { Position = UDim2.fromOffset(14, 14), Size = UDim2.new(1, -20, 0, 40), BackgroundTransparency = 1, ZIndex = 2 }, aside)
+		meteor(logo, UDim2.fromOffset(0, 4))
+		label(logo, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(42, 3), Size = UDim2.new(1, -42, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd })
 		window.sidebar = new("ScrollingFrame", {
-			Position = UDim2.fromOffset(10, 58),
-			Size = UDim2.new(1, -20, 1, -68),
+			Position = UDim2.fromOffset(6, 66),
+			Size = UDim2.new(1, -12, 1, -76),
 			BackgroundTransparency = 1,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 0,
 		}, aside)
 		list(window.sidebar, 4)
+		pad(window.sidebar, 4, 2)
 
 		local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 2 }, frame)
-		window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 0, 622), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
+		window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
 
 		window.empty = label(window.pages, "No results. Try another name.", 15, "sub", {
 			Position = UDim2.fromOffset(0, 30),
@@ -1925,20 +2094,30 @@ modules["window/layout"] = function()
 		corner(controls, 12)
 		pad(controls, 3, 2)
 		list(controls, 2, true)
-		local function control(rotations)
-			local b = button(controls, "", 30)
+		local function control(rotations, onClick)
+			local b = new("TextButton", { Size = UDim2.fromOffset(30, 28), BackgroundTransparency = 1, Theme = { BackgroundColor3 = "text" } }, controls)
+			corner(b, 9)
 			for _, r in ipairs(rotations) do
 				local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 2), Rotation = r, Theme = { BackgroundColor3 = "text" } }, b)
 				corner(bar, 1)
 			end
-			return b
+			b.MouseEnter:Connect(function()
+				tween(b, { BackgroundTransparency = 0.85 }, 0.15)
+			end)
+			b.MouseLeave:Connect(function()
+				tween(b, { BackgroundTransparency = 1 }, 0.15)
+			end)
+			b.MouseButton1Click:Connect(function()
+				b.BackgroundTransparency = 1
+				onClick()
+			end)
 		end
-		control({ 0 }).MouseButton1Click:Connect(function()
-			window:Minimize()
-		end)
-		control({ 45, -45 }).MouseButton1Click:Connect(function()
+		control({ 0 }, function()
 			window:SetVisibility(false)
 			Velo:Notify({ Title = "UI hidden", Content = "Press " .. window.toggleKey .. " to open it again." })
+		end)
+		control({ 45, -45 }, function()
+			window:Destroy()
 		end)
 
 		return frame, header, logo
@@ -1949,7 +2128,6 @@ end
 
 modules["window/header"] = function()
 	local painter = import("core/theme")
-	local screen = import("core/screen")
 	local new = import("util/create")
 	local tween = import("util/tween")
 	local decorate = import("util/decorate")
@@ -2010,14 +2188,6 @@ modules["window/header"] = function()
 				end)
 			end)
 		end
-
-		window.opener = button(screen.gui, "Open " .. (options.Name or "Velo"), 140, "panel")
-		window.opener.AnchorPoint = Vector2.new(0.5, 0)
-		window.opener.Position = UDim2.new(0.5, 0, 0, 12)
-		window.opener.Visible = false
-		window.opener.MouseButton1Click:Connect(function()
-			window:SetVisibility(true)
-		end)
 	end
 
 	return buildHeader
@@ -2100,7 +2270,7 @@ modules["window/create"] = function()
 	local painter = import("core/theme")
 	local screen = import("core/screen")
 	local font = import("assets/font")
-	local tween = import("util/tween")
+	local fade = import("util/fade")
 	local loadingScreen = import("overlays/loading")
 	local keySystem = import("overlays/keySystem")
 	local joinPrompt = import("overlays/discord")
@@ -2143,8 +2313,14 @@ modules["window/create"] = function()
 		buildHeader(window, options, header)
 		bindInput(window, frame, header, logo)
 
-		tween(frame, { GroupTransparency = 0 }, 0.3)
-		tween(window.scale, { Scale = screen.scale }, 0.4)
+		task.defer(function()
+			if window.destroyed or not window.visible then
+				return
+			end
+			frame.Visible = true
+			fade.to(frame, false, 0)
+			window:SetVisibility(true)
+		end)
 
 		joinPrompt(options.Discord, folder)
 

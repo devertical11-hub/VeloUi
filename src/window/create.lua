@@ -2,7 +2,7 @@ local Velo = import("core/library")
 local painter = import("core/theme")
 local screen = import("core/screen")
 local font = import("assets/font")
-local tween = import("util/tween")
+local fade = import("util/fade")
 local loadingScreen = import("overlays/loading")
 local keySystem = import("overlays/keySystem")
 local joinPrompt = import("overlays/discord")
@@ -45,8 +45,14 @@ function Velo:CreateWindow(options)
 	buildHeader(window, options, header)
 	bindInput(window, frame, header, logo)
 
-	tween(frame, { GroupTransparency = 0 }, 0.3)
-	tween(window.scale, { Scale = screen.scale }, 0.4)
+	task.defer(function()
+		if window.destroyed or not window.visible then
+			return
+		end
+		frame.Visible = true
+		fade.to(frame, false, 0)
+		window:SetVisibility(true)
+	end)
 
 	joinPrompt(options.Discord, folder)
 

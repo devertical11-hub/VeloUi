@@ -37,7 +37,7 @@ function Container:_row(name, height)
 	local text = label(left, name, 15, "text", { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X })
 	local right = new("Frame", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
+		Position = UDim2.new(1, -5, 0, 0),
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 	}, row)
@@ -88,7 +88,7 @@ local function element(container, options, row, left, text)
 				height += info.height
 			end
 			local shown = math.min(height, 320)
-			openPopup(dots, 230, shown, function(frame)
+			openPopup(dots, 260, shown, function(frame)
 				panel.Parent = scroller(frame, shown)
 				local holder = panel.Parent
 				panel.Visible = true

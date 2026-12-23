@@ -2,6 +2,7 @@ local Velo = import("core/library")
 local painter = import("core/theme")
 local screen = import("core/screen")
 local tween = import("util/tween")
+local fade = import("util/fade")
 local popups = import("components/popup")
 local Window = import("window/base")
 
@@ -33,16 +34,18 @@ end
 Window.ModifyTheme = Window.SetTheme
 
 function Window:SetVisibility(visible)
+	if self.destroyed then
+		return
+	end
 	closePopup()
 	self.visible = visible
-	self.opener.Visible = not visible
 	if visible then
 		self.frame.Visible = true
 	end
-	tween(self.frame, { GroupTransparency = visible and 0 or 1 }, 0.25)
-	tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.92) }, 0.3)
+	fade.to(self.frame, visible, 0.25)
+	tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.94) }, 0.25)
 	if not visible then
-		task.delay(0.3, function()
+		task.delay(0.26, function()
 			if not self.visible then
 				self.frame.Visible = false
 			end
@@ -51,17 +54,5 @@ function Window:SetVisibility(visible)
 end
 
 function Window:Minimize()
-	closePopup()
-	self.minimized = not self.minimized
-	self.sidebar.Visible = true
-	self.pages.Visible = true
-	tween(self.frame, { Size = UDim2.fromOffset(900, self.minimized and 66 or 700) }, 0.35)
-	if self.minimized then
-		task.delay(0.35, function()
-			if self.minimized then
-				self.sidebar.Visible = false
-				self.pages.Visible = false
-			end
-		end)
-	end
+	self:SetVisibility(false)
 end

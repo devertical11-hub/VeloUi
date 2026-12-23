@@ -20,10 +20,11 @@ function screen.ensure()
 	screen.toasts = new("Frame", {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -16, 1, -16),
-		Size = UDim2.new(0, 280, 1, -32),
+		Size = UDim2.new(0, 300, 1, -32),
 		BackgroundTransparency = 1,
 		ZIndex = 30,
 	}, screen.gui)
+	screen.toastScale = new("UIScale", {}, screen.toasts)
 	list(screen.toasts, 8).VerticalAlignment = Enum.VerticalAlignment.Bottom
 end
 

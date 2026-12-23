@@ -84,7 +84,7 @@ function Window:CreateTab(name, icon)
 	end
 	local title = label(b, name, 15, "text", { Position = UDim2.fromOffset(offset, 9), Size = UDim2.new(1, -offset, 0, 20) })
 
-	local page = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, self.pages)
+	local page = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, self.pages)
 	local scroll = new("ScrollingFrame", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
@@ -97,7 +97,7 @@ function Window:CreateTab(name, icon)
 	local columns = {}
 	for i = 1, 2 do
 		columns[i] = new("Frame", {
-			Position = UDim2.new((i - 1) * 0.5, (i - 1) * 6, 0, 0),
+			Position = UDim2.new((i - 1) * 0.5, (i - 1) * 2, 0, 0),
 			Size = UDim2.new(0.5, -10, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
@@ -137,7 +137,6 @@ function Window:SelectTab(tab)
 		tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 	end
 	tab.page.Position = UDim2.fromOffset(0, 10)
-	tab.page.GroupTransparency = 1
-	tween(tab.page, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
+	tween(tab.page, { Position = UDim2.new() }, 0.25)
 	self:_filter()
 end

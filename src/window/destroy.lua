@@ -3,6 +3,7 @@ local painter = import("core/theme")
 local screen = import("core/screen")
 local connections = import("core/connections")
 local tween = import("util/tween")
+local fade = import("util/fade")
 local popups = import("components/popup")
 local Window = import("window/base")
 
@@ -15,8 +16,8 @@ function Window:Destroy()
 	end
 	self.destroyed = true
 	closePopup()
-	tween(self.frame, { GroupTransparency = 1 }, 0.25)
-	tween(self.scale, { Scale = screen.scale * 0.9 }, 0.25)
+	fade.to(screen.gui, false, 0.22)
+	tween(self.scale, { Scale = screen.scale * 0.94 }, 0.25)
 	task.delay(0.3, function()
 		for _, c in ipairs(connections.list) do
 			c:Disconnect()

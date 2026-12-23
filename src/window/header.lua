@@ -1,5 +1,4 @@
 local painter = import("core/theme")
-local screen = import("core/screen")
 local new = import("util/create")
 local tween = import("util/tween")
 local decorate = import("util/decorate")
@@ -60,14 +59,6 @@ local function buildHeader(window, options, header)
 			end)
 		end)
 	end
-
-	window.opener = button(screen.gui, "Open " .. (options.Name or "Velo"), 140, "panel")
-	window.opener.AnchorPoint = Vector2.new(0.5, 0)
-	window.opener.Position = UDim2.new(0.5, 0, 0, 12)
-	window.opener.Visible = false
-	window.opener.MouseButton1Click:Connect(function()
-		window:SetVisibility(true)
-	end)
 end
 
 return buildHeader

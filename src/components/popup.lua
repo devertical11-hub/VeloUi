@@ -1,6 +1,7 @@
 local screen = import("core/screen")
 local new = import("util/create")
 local tween = import("util/tween")
+local fade = import("util/fade")
 local decorate = import("util/decorate")
 
 local corner, stroke = decorate.corner, decorate.stroke
@@ -13,8 +14,10 @@ local function closePopup()
 	end
 	popup = nil
 	p.catcher:Destroy()
-	tween(p.frame, { GroupTransparency = 1, Position = p.frame.Position - UDim2.fromOffset(0, 6) }, 0.18)
+	fade.to(p.frame, false, 0.18)
+	tween(p.frame, { Position = p.frame.Position - UDim2.fromOffset(0, 6) }, 0.18)
 	task.delay(0.2, function()
+		fade.reset(p.frame)
 		if p.cleanup then
 			p.cleanup()
 		end
@@ -34,10 +37,9 @@ local function openPopup(anchor, width, height, build, toRight)
 	x = math.clamp(x, 8, math.max(8, bounds.X - width * screen.scale - 8))
 	y = math.clamp(y, 8, math.max(8, bounds.Y - height * screen.scale - 8))
 
-	local frame = new("CanvasGroup", {
+	local frame = new("Frame", {
 		Position = UDim2.fromOffset(x - (toRight and 8 or 0), y - (toRight and 0 or 6)),
 		Size = UDim2.fromOffset(width, height),
-		GroupTransparency = 1,
 		ZIndex = 2,
 		Active = true,
 		Theme = { BackgroundColor3 = "pop" },
@@ -48,7 +50,9 @@ local function openPopup(anchor, width, height, build, toRight)
 	local cleanup = build(frame)
 	popup = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 	tween(grow, { Scale = screen.scale }, 0.18)
-	tween(frame, { GroupTransparency = 0, Position = UDim2.fromOffset(x, y) }, 0.18)
+	fade.to(frame, false, 0)
+	fade.to(frame, true, 0.18)
+	tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
 	return catcher
 end
 
