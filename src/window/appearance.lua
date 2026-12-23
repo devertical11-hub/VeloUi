@@ -1,7 +1,8 @@
 local Velo = import("core/library")
 local painter = import("core/theme")
 local tween = import("util/tween")
-local fade = import("util/fade")
+local new = import("util/create")
+local decorate = import("util/decorate")
 local popups = import("components/popup")
 local Window = import("window/base")
 
@@ -32,23 +33,77 @@ function Window:SetTheme(name)
 end
 Window.ModifyTheme = Window.SetTheme
 
+-- While animating, the content sits in a CanvasGroup so it fades as one picture.
+local function stage(frame)
+	local canvas = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), GroupTransparency = frame.Visible and 0 or 1, Theme = { BackgroundColor3 = "base" } })
+	decorate.corner(canvas, 26)
+	for _, child in ipairs(frame:GetChildren()) do
+		if child:IsA("GuiObject") then
+			child.Parent = canvas
+		end
+	end
+	canvas.Parent = frame
+	frame.BackgroundTransparency = 1
+	return canvas
+end
+
+local function unstage(window)
+	local frame, canvas = window.frame, window.stage
+	window.stage = nil
+	for _, child in ipairs(canvas:GetChildren()) do
+		if child:IsA("GuiObject") then
+			child.Parent = frame
+		end
+	end
+	frame.BackgroundTransparency = 0
+	frame:FindFirstChildOfClass("UIStroke").Transparency = 0
+	canvas:Destroy()
+end
+
+function Window:_animate(visible)
+	local frame = self.frame
+	if not visible and not frame.Visible then
+		return
+	end
+	self.turn = (self.turn or 0) + 1
+	local turn = self.turn
+	if not self.stage then
+		if frame.Visible or not self.home then
+			self.home = frame.Position
+		end
+		self.stage = stage(frame)
+	end
+	local stroke = frame:FindFirstChildOfClass("UIStroke")
+	local low = self.home + UDim2.fromOffset(0, 18)
+	if not frame.Visible then
+		stroke.Transparency = 1
+		frame.Position = low
+		frame.Visible = true
+	end
+	local time = visible and 0.28 or 0.18
+	local direction = visible and Enum.EasingDirection.Out or Enum.EasingDirection.In
+	tween(frame, { Position = visible and self.home or low }, time, Enum.EasingStyle.Quart, direction)
+	tween(self.stage, { GroupTransparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	tween(stroke, { Transparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	task.delay(time + 0.05, function()
+		if self.turn ~= turn or not self.stage then
+			return
+		end
+		if not visible then
+			frame.Visible = false
+			frame.Position = self.home
+		end
+		unstage(self)
+	end)
+end
+
 function Window:SetVisibility(visible)
-	if self.destroyed then
+	if self.destroyed or visible == self.visible then
 		return
 	end
 	closePopup()
 	self.visible = visible
-	if visible then
-		self.frame.Visible = true
-	end
-	fade.to(self.frame, visible, 0.25)
-	if not visible then
-		task.delay(0.26, function()
-			if not self.visible then
-				self.frame.Visible = false
-			end
-		end)
-	end
+	self:_animate(visible)
 end
 
 function Window:Minimize()

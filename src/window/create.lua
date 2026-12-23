@@ -1,7 +1,6 @@
 local Velo = import("core/library")
 local painter = import("core/theme")
 local screen = import("core/screen")
-local fade = import("util/fade")
 local loadingScreen = import("overlays/loading")
 local keySystem = import("overlays/keySystem")
 local joinPrompt = import("overlays/discord")
@@ -36,7 +35,7 @@ function Velo:CreateWindow(options)
 		folder = folder,
 		fileName = config.FileName or "config",
 		profile = (options.Profiles and options.Profiles[1]) or "default",
-		toggleKey = options.ToggleUIKeybind or "Shift",
+		toggleBind = options.ToggleUIKeybind or "Shift",
 	}, Window)
 
 	local frame, header, logo, grip = buildLayout(window, options)
@@ -44,12 +43,9 @@ function Velo:CreateWindow(options)
 	bindInput(window, frame, header, logo, grip)
 
 	task.defer(function()
-		if window.destroyed or not window.visible then
-			return
+		if not window.destroyed and window.visible then
+			window:_animate(true)
 		end
-		frame.Visible = true
-		fade.to(frame, false, 0)
-		window:SetVisibility(true)
 	end)
 
 	joinPrompt(options.Discord, folder)

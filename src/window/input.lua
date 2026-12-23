@@ -48,7 +48,7 @@ local function bindInput(window, frame, header, logo, grip)
 		if UserInputService:GetFocusedTextBox() or (processed and not shift) then
 			return
 		end
-		if name == window.toggleKey or (shift and window.toggleKey == "Shift") then
+		if name == window.toggleBind or (shift and window.toggleBind == "Shift") then
 			window:SetVisibility(not window.visible)
 		end
 		for _, bind in ipairs(window.keybinds) do

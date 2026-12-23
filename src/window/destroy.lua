@@ -2,7 +2,7 @@ local Velo = import("core/library")
 local painter = import("core/theme")
 local screen = import("core/screen")
 local connections = import("core/connections")
-local fade = import("util/fade")
+local groupFade = import("util/groupFade")
 local popups = import("components/popup")
 local Window = import("window/base")
 
@@ -13,9 +13,15 @@ function Window:Destroy()
 	if self.destroyed or not screen.gui then
 		return
 	end
-	self.destroyed = true
 	closePopup()
-	fade.to(screen.gui, false, 0.22)
+	self:SetVisibility(false)
+	self.destroyed = true
+	for _, holder in ipairs(screen.toasts:GetChildren()) do
+		local card = holder:FindFirstChildOfClass("CanvasGroup")
+		if card then
+			groupFade(card, false, 0.18)
+		end
+	end
 	task.delay(0.3, function()
 		for _, c in ipairs(connections.list) do
 			c:Disconnect()

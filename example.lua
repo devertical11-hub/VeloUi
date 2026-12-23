@@ -84,7 +84,6 @@ Settings:CreateDropdown({ Name = "Example1", Options = { "Dark", "Light", "Ameth
 Settings:CreateToggle({ Name = "Example2", Style = "Checkbox", Flag = flag() })
 Settings:CreateColorPicker({ Name = "Example3", Color = Color3.fromRGB(64, 132, 255), Flag = flag() })
 Settings:CreateSection("Window", "Right")
-Settings:CreateKeybind({ Name = "Toggle UI key", CurrentKeybind = "Shift", Flag = "toggleKey", OnChanged = function(key) Window.toggleKey = key end })
 Settings:CreateButton({ Name = "Destroy UI", Text = "Destroy", Callback = function()
 	Velo:Notify({ Title = "Destroy the UI?", Duration = 8, Actions = { { Name = "Destroy", Callback = function() Window:Destroy() end }, { Name = "Cancel" } } })
 end })

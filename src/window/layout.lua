@@ -80,7 +80,7 @@ local function buildLayout(window, options)
 	end
 	control({ 0 }, function()
 		window:SetVisibility(false)
-		Velo:Notify({ Title = "UI hidden", Content = "Press " .. window.toggleKey .. " to open it again." })
+		Velo:Notify({ Title = "UI hidden", Content = "Press " .. window.toggleBind .. " to open it again." })
 	end)
 	control({ 45, -45 }, function()
 		window:Destroy()
