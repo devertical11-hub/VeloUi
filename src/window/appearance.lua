@@ -106,6 +106,10 @@ function Window:SetVisibility(visible)
 	self:_animate(visible)
 end
 
+function Window:SetToggleKey(key)
+	self.toggleBind = typeof(key) == "EnumItem" and key.Name or key
+end
+
 function Window:Minimize()
 	self:SetVisibility(false)
 end

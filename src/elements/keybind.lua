@@ -1,5 +1,6 @@
 local base = import("elements/container")
 local tween = import("util/tween")
+local new = import("util/create")
 local buttons = import("components/button")
 local run = import("util/run")
 
@@ -12,6 +13,8 @@ function Container:CreateKeybind(options)
 	local row, right, left, text = self:_row(options.Name)
 	local obj = element(self, options, row, left, text)
 	local b = button(right, "", 64)
+	b.AutomaticSize = Enum.AutomaticSize.X
+	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, b)
 	obj.CurrentKeybind = options.CurrentKeybind or "F"
 	b.Text = obj.CurrentKeybind
 

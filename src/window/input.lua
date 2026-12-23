@@ -40,7 +40,7 @@ local function bindInput(window, frame, header, logo, grip)
 			end
 			return
 		end
-		if name == "K" and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
+		if name == window.searchBind and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
 			window.search:CaptureFocus()
 			return
 		end

@@ -12,7 +12,7 @@ See [`example.lua`](example.lua) for a full script.
 
 | Call | Notes |
 |---|---|
-| `Velo:CreateWindow(options)` | `Name`, `LoadingTitle`, `LoadingSubtitle`, `Theme`, `ToggleUIKeybind`, `Profiles`, `ConfigurationSaving`, `KeySystem`, `KeySettings`, `Discord` |
+| `Velo:CreateWindow(options)` | `Name`, `LoadingTitle`, `LoadingSubtitle`, `Theme`, `ToggleUIKeybind`, `SearchKeybind`, `Scale`, `Profiles`, `ConfigurationSaving`, `KeySystem`, `KeySettings`, `Discord` |
 | `Velo:Notify(options)` | `Title`, `Content`, `Duration`, `Actions = {{Name, Callback}}` |
 | `Window:CreateTabGroup(name)` / `CreateTab(name, icon)` | `icon` is `"home"`, `"drop"`, `"sliders"`, `"search"`, `"target"`, `"run"`, `"list"`, `"brush"`, `"settings"`, `"save"`, `"code"`, `"document"`, or an asset id |
 | `Tab:CreateSection(name)` | Following elements go into this section |
@@ -29,7 +29,9 @@ In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 
 ## Window
 
-- `Shift` (either side) hides and shows the window. Change it with `ToggleUIKeybind`.
+- `Name` is the title in the top left.
+- `Shift` (either side) hides and shows the window. Change it with `ToggleUIKeybind` or `Window:SetToggleKey(key)`. Both take a key name or an `Enum.KeyCode`.
+- `Ctrl` + `K` focuses the search box. Change the letter with `SearchKeybind`.
 - The minimize button hides the window. The close button unloads the whole UI.
 - The window is 800×600 and shrinks to fit small screens. `Scale` in `CreateWindow` sets the preferred size.
 

@@ -1322,6 +1322,7 @@ end
 modules["elements/keybind"] = function()
 	local base = import("elements/container")
 	local tween = import("util/tween")
+	local new = import("util/create")
 	local buttons = import("components/button")
 	local run = import("util/run")
 
@@ -1334,6 +1335,8 @@ modules["elements/keybind"] = function()
 		local row, right, left, text = self:_row(options.Name)
 		local obj = element(self, options, row, left, text)
 		local b = button(right, "", 64)
+		b.AutomaticSize = Enum.AutomaticSize.X
+		new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, b)
 		obj.CurrentKeybind = options.CurrentKeybind or "F"
 		b.Text = obj.CurrentKeybind
 
@@ -1827,6 +1830,10 @@ modules["window/appearance"] = function()
 		self:_animate(visible)
 	end
 
+	function Window:SetToggleKey(key)
+		self.toggleBind = typeof(key) == "EnumItem" and key.Name or key
+	end
+
 	function Window:Minimize()
 		self:SetVisibility(false)
 	end
@@ -1939,44 +1946,12 @@ modules["window/destroy"] = function()
 	end
 end
 
-modules["components/meteor"] = function()
-	local new = import("util/create")
-	local decorate = import("util/decorate")
-
-	local corner = decorate.corner
-
-	local function meteor(parent, position)
-		local holder = new("Frame", { Position = position, Size = UDim2.fromOffset(32, 32), BackgroundTransparency = 1 }, parent)
-		local function streak(x, y, length, width)
-			local half = length / 2 * 0.7071
-			local bar = new("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(x - half, y - half),
-				Size = UDim2.fromOffset(length, width),
-				Rotation = 45,
-				Theme = { BackgroundColor3 = "text" },
-			}, holder)
-			corner(bar, width)
-			new("UIGradient", { Transparency = NumberSequence.new(1, 0) }, bar)
-		end
-		streak(23, 23, 27, 5)
-		streak(29, 16, 18, 2)
-		streak(16, 29, 18, 2)
-		local head = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(23, 23), Size = UDim2.fromOffset(11, 11), Theme = { BackgroundColor3 = "text" } }, holder)
-		corner(head, 6)
-		return holder
-	end
-
-	return meteor
-end
-
 modules["window/layout"] = function()
 	local screen = import("core/screen")
 	local new = import("util/create")
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
 	local label = import("components/label")
-	local meteor = import("components/meteor")
 	local tween = import("util/tween")
 	local Velo = import("core/library")
 
@@ -2002,9 +1977,7 @@ modules["window/layout"] = function()
 		local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
 		corner(aside, 26)
 		new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, aside)
-		local logo = new("Frame", { Position = UDim2.fromOffset(14, 14), Size = UDim2.new(1, -20, 0, 40), BackgroundTransparency = 1, ZIndex = 2 }, aside)
-		meteor(logo, UDim2.fromOffset(0, 4))
-		label(logo, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(42, 3), Size = UDim2.new(1, -42, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd })
+		local logo = label(aside, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(18, 17), Size = UDim2.new(1, -24, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 2 })
 		window.sidebar = new("ScrollingFrame", {
 			Position = UDim2.fromOffset(6, 66),
 			Size = UDim2.new(1, -12, 1, -76),
@@ -2175,7 +2148,7 @@ modules["window/input"] = function()
 				end
 				return
 			end
-			if name == "K" and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
+			if name == window.searchBind and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
 				window.search:CaptureFocus()
 				return
 			end
@@ -2216,6 +2189,13 @@ modules["window/create"] = function()
 	local buildHeader = import("window/header")
 	local bindInput = import("window/input")
 
+	local function keyName(key, default)
+		if typeof(key) == "EnumItem" then
+			return key.Name
+		end
+		return key or default
+	end
+
 	function Velo:CreateWindow(options)
 		screen.ensure()
 		local config = options.ConfigurationSaving or {}
@@ -2242,7 +2222,8 @@ modules["window/create"] = function()
 			folder = folder,
 			fileName = config.FileName or "config",
 			profile = (options.Profiles and options.Profiles[1]) or "default",
-			toggleBind = options.ToggleUIKeybind or "Shift",
+			toggleBind = keyName(options.ToggleUIKeybind, "Shift"),
+			searchBind = keyName(options.SearchKeybind, "K"),
 		}, Window)
 
 		local frame, header, logo, grip = buildLayout(window, options)

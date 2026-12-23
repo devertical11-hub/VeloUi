@@ -9,6 +9,13 @@ local buildLayout = import("window/layout")
 local buildHeader = import("window/header")
 local bindInput = import("window/input")
 
+local function keyName(key, default)
+	if typeof(key) == "EnumItem" then
+		return key.Name
+	end
+	return key or default
+end
+
 function Velo:CreateWindow(options)
 	screen.ensure()
 	local config = options.ConfigurationSaving or {}
@@ -35,7 +42,8 @@ function Velo:CreateWindow(options)
 		folder = folder,
 		fileName = config.FileName or "config",
 		profile = (options.Profiles and options.Profiles[1]) or "default",
-		toggleBind = options.ToggleUIKeybind or "Shift",
+		toggleBind = keyName(options.ToggleUIKeybind, "Shift"),
+		searchBind = keyName(options.SearchKeybind, "K"),
 	}, Window)
 
 	local frame, header, logo, grip = buildLayout(window, options)

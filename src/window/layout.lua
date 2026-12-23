@@ -3,7 +3,6 @@ local new = import("util/create")
 local decorate = import("util/decorate")
 local list = import("util/layout")
 local label = import("components/label")
-local meteor = import("components/meteor")
 local tween = import("util/tween")
 local Velo = import("core/library")
 
@@ -29,9 +28,7 @@ local function buildLayout(window, options)
 	local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
 	corner(aside, 26)
 	new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, aside)
-	local logo = new("Frame", { Position = UDim2.fromOffset(14, 14), Size = UDim2.new(1, -20, 0, 40), BackgroundTransparency = 1, ZIndex = 2 }, aside)
-	meteor(logo, UDim2.fromOffset(0, 4))
-	label(logo, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(42, 3), Size = UDim2.new(1, -42, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd })
+	local logo = label(aside, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(18, 17), Size = UDim2.new(1, -24, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 2 })
 	window.sidebar = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(6, 66),
 		Size = UDim2.new(1, -12, 1, -76),

@@ -5,6 +5,8 @@ local Window = Velo:CreateWindow({
 	Name = "Velo",
 	LoadingTitle = "Velo",
 	LoadingSubtitle = "Loading interface",
+	ToggleUIKeybind = "Shift",
+	SearchKeybind = "K",
 	Profiles = { "default", "profile 2" },
 	ConfigurationSaving = { Enabled = true, FolderName = "Velo", FileName = "example" },
 })
@@ -84,6 +86,7 @@ Settings:CreateDropdown({ Name = "Example1", Options = { "Dark", "Light", "Ameth
 Settings:CreateToggle({ Name = "Example2", Style = "Checkbox", Flag = flag() })
 Settings:CreateColorPicker({ Name = "Example3", Color = Color3.fromRGB(64, 132, 255), Flag = flag() })
 Settings:CreateSection("Window", "Right")
+Settings:CreateKeybind({ Name = "Toggle UI key", CurrentKeybind = Window.toggleBind, Flag = "menuKey", OnChanged = function(key) Window:SetToggleKey(key) end })
 Settings:CreateButton({ Name = "Destroy UI", Text = "Destroy", Callback = function()
 	Velo:Notify({ Title = "Destroy the UI?", Duration = 8, Actions = { { Name = "Destroy", Callback = function() Window:Destroy() end }, { Name = "Cancel" } } })
 end })
