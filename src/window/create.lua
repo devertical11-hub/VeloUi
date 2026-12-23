@@ -1,7 +1,6 @@
 local Velo = import("core/library")
 local painter = import("core/theme")
 local screen = import("core/screen")
-local font = import("assets/font")
 local fade = import("util/fade")
 local loadingScreen = import("overlays/loading")
 local keySystem = import("overlays/keySystem")
@@ -13,7 +12,6 @@ local bindInput = import("window/input")
 
 function Velo:CreateWindow(options)
 	screen.ensure()
-	font.load()
 	local config = options.ConfigurationSaving or {}
 	local folder = config.FolderName or "Velo"
 	if options.Theme then
@@ -38,12 +36,12 @@ function Velo:CreateWindow(options)
 		folder = folder,
 		fileName = config.FileName or "config",
 		profile = (options.Profiles and options.Profiles[1]) or "default",
-		toggleKey = options.ToggleUIKeybind or "K",
+		toggleKey = options.ToggleUIKeybind or "Shift",
 	}, Window)
 
-	local frame, header, logo = buildLayout(window, options)
+	local frame, header, logo, grip = buildLayout(window, options)
 	buildHeader(window, options, header)
-	bindInput(window, frame, header, logo)
+	bindInput(window, frame, header, logo, grip)
 
 	task.defer(function()
 		if window.destroyed or not window.visible then

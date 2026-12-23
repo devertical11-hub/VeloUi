@@ -15,7 +15,7 @@ function Container:CreateSlider(options)
 	local obj = element(self, options, row, left, text)
 	local min, max = options.Range[1], options.Range[2]
 	local step = options.Increment or 1
-	local track = new("TextButton", { Size = UDim2.fromOffset(88, 16), Theme = { BackgroundColor3 = "edge" } }, right)
+	local track = new("TextButton", { Size = UDim2.fromOffset(80, 16), Theme = { BackgroundColor3 = "edge" } }, right)
 	corner(track, 6)
 	local fill = new("Frame", { Size = UDim2.fromScale(0, 1), Theme = { BackgroundColor3 = "accent" } }, track)
 	corner(fill, 6)

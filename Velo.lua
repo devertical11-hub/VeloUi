@@ -88,68 +88,15 @@ modules["core/theme"] = function()
 	return { theme = theme, painted = painted, refreshers = refreshers, paint = paint }
 end
 
-modules["assets/cache"] = function()
-	local function customAsset(name, getContent)
-		if not (getcustomasset and writefile and isfile) then
-			return nil
-		end
-		local ok, result = pcall(function()
-			if isfolder and makefolder then
-				for _, folder in ipairs({ "Velo", "Velo/assets" }) do
-					if not isfolder(folder) then
-						makefolder(folder)
-					end
-				end
-			end
-			local path = "Velo/assets/" .. name
-			if not isfile(path) then
-				writefile(path, getContent())
-			end
-			return getcustomasset(path)
-		end)
-		return ok and result or nil
-	end
-
-	return customAsset
-end
-
 modules["assets/font"] = function()
-	local Velo = import("core/library")
-	local customAsset = import("assets/cache")
-
-	local HttpService = game:GetService("HttpService")
-
-	local fontFamily
-
-	local function loadFont()
-		if fontFamily then
-			return
-		end
-		local faces = {}
-		for _, face in ipairs({ { "Regular", 400, "Inter_400Regular" }, { "Bold", 700, "Inter_700Bold" }, { "ExtraBold", 800, "Inter_800ExtraBold" } }) do
-			local id = customAsset(face[3] .. ".ttf", function()
-				local body = game:HttpGet(Velo.AssetsURL .. "fonts/" .. face[3] .. ".ttf")
-				assert(#body > 1000, "font download failed")
-				return body
-			end)
-			if not id then
-				return
-			end
-			table.insert(faces, { name = face[1], weight = face[2], style = "normal", assetId = id })
-		end
-		fontFamily = customAsset("Inter.json", function()
-			return HttpService:JSONEncode({ name = "Inter", faces = faces })
-		end)
-	end
+	local family = "rbxassetid://12187365364"
 
 	local function useFont(obj, font)
-		if fontFamily then
-			local weight = font == Enum.Font.GothamBold and Enum.FontWeight.ExtraBold or Enum.FontWeight.Regular
-			obj.FontFace = Font.new(fontFamily, weight)
-		end
+		local weight = font == Enum.Font.GothamBold and Enum.FontWeight.Bold or Enum.FontWeight.Medium
+		obj.FontFace = Font.new(family, weight)
 	end
 
-	return { load = loadFont, use = useFont }
+	return { use = useFont }
 end
 
 modules["util/create"] = function()
@@ -399,18 +346,22 @@ modules["components/button"] = function()
 	local corner = decorate.corner
 
 	local function animateButton(button)
-		local scale = new("UIScale", {}, button)
+		local prop = button.BackgroundTransparency == 1 and "TextTransparency" or "BackgroundTransparency"
+		local function fadeTo(value, time)
+			tween(button, { [prop] = value }, time)
+		end
 		button.MouseEnter:Connect(function()
-			tween(scale, { Scale = 1.04 }, 0.15)
+			fadeTo(0.2, 0.12)
 		end)
 		button.MouseButton1Down:Connect(function()
-			tween(scale, { Scale = 0.92 }, 0.1)
+			fadeTo(0.4, 0.08)
 		end)
-		local function release()
-			tween(scale, { Scale = 1 }, 0.25, Enum.EasingStyle.Back)
-		end
-		button.MouseButton1Up:Connect(release)
-		button.MouseLeave:Connect(release)
+		button.MouseButton1Up:Connect(function()
+			fadeTo(0.2, 0.12)
+		end)
+		button.MouseLeave:Connect(function()
+			fadeTo(0, 0.15)
+		end)
 	end
 
 	local function button(parent, text, width, key)
@@ -454,19 +405,7 @@ modules["overlays/notify"] = function()
 	local corner, pad = decorate.corner, decorate.pad
 	local button = buttons.create
 
-	local function bell(parent)
-		local badge = new("Frame", { Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 0.85, Theme = { BackgroundColor3 = "accent" } }, parent)
-		corner(badge, 11)
-		local function part(x, y, width, height, radius)
-			local piece = new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, height), Theme = { BackgroundColor3 = "accent" } }, badge)
-			corner(piece, radius)
-		end
-		part(16, 7, 2, 4, 1)
-		part(11, 10, 12, 14, 6)
-		part(11, 17, 12, 7, 1)
-		part(8, 22, 18, 3, 2)
-		part(15, 26, 4, 3, 2)
-	end
+	local BELL = "rbxassetid://10709775704"
 
 	function Velo:Notify(options)
 		screen.ensure()
@@ -475,17 +414,19 @@ modules["overlays/notify"] = function()
 			Position = UDim2.fromScale(1.2, 0),
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 0.12,
+			BackgroundTransparency = 0.3,
 			Theme = { BackgroundColor3 = "pop" },
 		}, holder)
-		corner(card, 16)
-		new("UIStroke", { Thickness = 1, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "edge" } }, card)
-		pad(card, 14, 14)
-		bell(card)
-		local body = new("Frame", { Position = UDim2.fromOffset(46, 0), Size = UDim2.new(1, -46, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
-		list(body, 5)
-		label(body, options.Title or "Notification", 15, "text", { Font = Enum.Font.GothamBold })
-		label(body, options.Content or "", 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+		corner(card, 14)
+		new("UIStroke", { Thickness = 1, Transparency = 0.88, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, card)
+		pad(card, 16, 14)
+		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, card)
+		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
+		list(body, 6)
+		label(body, options.Title or "Notification", 14, "text", { Font = Enum.Font.GothamBold })
+		if options.Content and options.Content ~= "" then
+			label(body, options.Content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+		end
 
 		local closed = false
 		local function close()
@@ -512,8 +453,10 @@ modules["overlays/notify"] = function()
 		end
 
 		local duration = options.Duration or 4
-		local track = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 0.6, Theme = { BackgroundColor3 = "edge" } }, body)
-		local timer = new("Frame", { Size = UDim2.fromScale(1, 1), Theme = { BackgroundColor3 = "accent" } }, track)
+		local track = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 0.9, Theme = { BackgroundColor3 = "text" } }, body)
+		corner(track, 1)
+		local timer = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.4, Theme = { BackgroundColor3 = "accent" } }, track)
+		corner(timer, 1)
 		tween(timer, { Size = UDim2.fromScale(0, 1) }, duration, Enum.EasingStyle.Linear)
 
 		tween(card, { Position = UDim2.fromScale(0, 0) }, 0.35)
@@ -806,10 +749,9 @@ modules["components/popup"] = function()
 		}, screen.overlay)
 		corner(frame, 14)
 		stroke(frame, "edge")
-		local grow = new("UIScale", { Scale = screen.scale * 0.95 }, frame)
+		new("UIScale", { Scale = screen.scale }, frame)
 		local cleanup = build(frame)
 		popup = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
-		tween(grow, { Scale = screen.scale }, 0.18)
 		fade.to(frame, false, 0)
 		fade.to(frame, true, 0.18)
 		tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
@@ -967,6 +909,31 @@ modules["assets/base64"] = function()
 	end
 
 	return decode
+end
+
+modules["assets/cache"] = function()
+	local function customAsset(name, getContent)
+		if not (getcustomasset and writefile and isfile) then
+			return nil
+		end
+		local ok, result = pcall(function()
+			if isfolder and makefolder then
+				for _, folder in ipairs({ "Velo", "Velo/assets" }) do
+					if not isfolder(folder) then
+						makefolder(folder)
+					end
+				end
+			end
+			local path = "Velo/assets/" .. name
+			if not isfile(path) then
+				writefile(path, getContent())
+			end
+			return getcustomasset(path)
+		end)
+		return ok and result or nil
+	end
+
+	return customAsset
 end
 
 modules["assets/icon"] = function()
@@ -1207,7 +1174,7 @@ modules["elements/slider"] = function()
 		local obj = element(self, options, row, left, text)
 		local min, max = options.Range[1], options.Range[2]
 		local step = options.Increment or 1
-		local track = new("TextButton", { Size = UDim2.fromOffset(88, 16), Theme = { BackgroundColor3 = "edge" } }, right)
+		local track = new("TextButton", { Size = UDim2.fromOffset(80, 16), Theme = { BackgroundColor3 = "edge" } }, right)
 		corner(track, 6)
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), Theme = { BackgroundColor3 = "accent" } }, track)
 		corner(fill, 6)
@@ -1526,20 +1493,29 @@ modules["elements/colorPicker"] = function()
 				local h, s, v = obj.Color:ToHSV()
 				local radius = 75
 				local wheel = new("TextButton", { Position = UDim2.fromOffset(25, 14), Size = UDim2.fromOffset(150, 150), BackgroundTransparency = 1 }, frame)
-				for i = 0, 119 do
-					local angle = math.rad(i * 3)
-					local spoke = new("Frame", {
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromOffset(radius + math.cos(angle) * radius / 2, radius + math.sin(angle) * radius / 2),
-						Size = UDim2.fromOffset(radius, 5),
-						Rotation = i * 3,
+				for y = 0, 149 do
+					local dy = y + 0.5 - radius
+					local half = math.floor(math.sqrt(radius * radius - dy * dy) + 0.5)
+					local stops = {}
+					for i = 0, 16 do
+						local dx = (i / 8 - 1) * half
+						local hue = (math.atan2(dy, dx) / (math.pi * 2)) % 1
+						local saturation = math.min(math.sqrt(dx * dx + dy * dy) / radius, 1)
+						table.insert(stops, ColorSequenceKeypoint.new(i / 16, Color3.fromHSV(hue, saturation, 1)))
+					end
+					local line = new("Frame", {
+						Position = UDim2.fromOffset(radius - half, y),
+						Size = UDim2.fromOffset(half * 2, y < 149 and 2 or 1),
 						BackgroundColor3 = Color3.new(1, 1, 1),
 					}, wheel)
-					new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHSV(i / 120, 1, 1)) }, spoke)
+					new("UIGradient", { Color = ColorSequence.new(stops) }, line)
 				end
 				local dim = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 2 }, wheel)
 				corner(dim, radius)
-				local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ZIndex = 3 }, wheel)
+				local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.fromOffset(148, 148), BackgroundTransparency = 1, ZIndex = 3 }, wheel)
+				corner(ring, radius - 1)
+				new("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "pop" } }, ring)
+				local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ZIndex = 4 }, wheel)
 				corner(knob, 6)
 				new("UIStroke", { Thickness = 2, Color = Color3.new() }, knob)
 				local bright = new("TextButton", { Position = UDim2.fromOffset(12, 176), Size = UDim2.fromOffset(176, 16), BackgroundColor3 = Color3.new(1, 1, 1) }, frame)
@@ -1558,7 +1534,7 @@ modules["elements/colorPicker"] = function()
 					local angle = h * math.pi * 2
 					knob.Position = UDim2.fromOffset(radius + math.cos(angle) * s * radius, radius + math.sin(angle) * s * radius)
 					gradient.Color = ColorSequence.new(Color3.new(), Color3.fromHSV(h, s, 1))
-					mark.Position = UDim2.fromScale(v, 0.5)
+					mark.Position = UDim2.new(v, (0.5 - v) * 4, 0.5, 0)
 					dim.BackgroundTransparency = math.max(v, 0.15)
 					hex.Text = "#" .. string.upper(obj.Color:ToHex())
 				end
@@ -1720,7 +1696,6 @@ modules["window/tabs"] = function()
 		b.LayoutOrder = self.order
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
 		local offset = 12
-		local iconScale
 		if icon then
 			local image = new("ImageLabel", {
 				Position = UDim2.fromOffset(10, 10),
@@ -1729,7 +1704,6 @@ modules["window/tabs"] = function()
 				Image = iconImage(icon),
 				Theme = { ImageColor3 = "text" },
 			}, b)
-			iconScale = new("UIScale", {}, image)
 			offset = 38
 		end
 		local title = label(b, name, 15, "text", { Position = UDim2.fromOffset(offset, 9), Size = UDim2.new(1, -offset, 0, 20) })
@@ -1756,7 +1730,7 @@ modules["window/tabs"] = function()
 			pad(columns[i], 0, 6)
 		end
 
-		local tab = setmetatable({ window = self, page = page, columns = columns, sections = {}, count = 0, button = b, title = title, iconScale = iconScale }, Tab)
+		local tab = setmetatable({ window = self, page = page, columns = columns, sections = {}, count = 0, button = b, title = title }, Tab)
 		table.insert(self.tabs, tab)
 		b.MouseButton1Click:Connect(function()
 			self:SelectTab(tab)
@@ -1780,14 +1754,9 @@ modules["window/tabs"] = function()
 			if image then
 				tween(image, { ImageColor3 = on and theme.text or theme.sub })
 			end
-			if other.iconScale then
-				tween(other.iconScale, { Scale = on and 1.12 or 1 })
-			end
 			tween(other.button, { BackgroundColor3 = on and theme.hi or theme.panel })
 			tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 		end
-		tab.page.Position = UDim2.fromOffset(0, 10)
-		tween(tab.page, { Position = UDim2.new() }, 0.25)
 		self:_filter()
 	end
 end
@@ -1839,7 +1808,6 @@ end
 modules["window/appearance"] = function()
 	local Velo = import("core/library")
 	local painter = import("core/theme")
-	local screen = import("core/screen")
 	local tween = import("util/tween")
 	local fade = import("util/fade")
 	local popups = import("components/popup")
@@ -1882,7 +1850,6 @@ modules["window/appearance"] = function()
 			self.frame.Visible = true
 		end
 		fade.to(self.frame, visible, 0.25)
-		tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.94) }, 0.25)
 		if not visible then
 			task.delay(0.26, function()
 				if not self.visible then
@@ -1970,7 +1937,6 @@ modules["window/destroy"] = function()
 	local painter = import("core/theme")
 	local screen = import("core/screen")
 	local connections = import("core/connections")
-	local tween = import("util/tween")
 	local fade = import("util/fade")
 	local popups = import("components/popup")
 	local Window = import("window/base")
@@ -1985,7 +1951,6 @@ modules["window/destroy"] = function()
 		self.destroyed = true
 		closePopup()
 		fade.to(screen.gui, false, 0.22)
-		tween(self.scale, { Scale = screen.scale * 0.94 }, 0.25)
 		task.delay(0.3, function()
 			for _, c in ipairs(connections.list) do
 				c:Disconnect()
@@ -2037,30 +2002,28 @@ modules["window/layout"] = function()
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
 	local label = import("components/label")
-	local buttons = import("components/button")
 	local meteor = import("components/meteor")
 	local tween = import("util/tween")
 	local Velo = import("core/library")
 
 	local corner, stroke, pad = decorate.corner, decorate.stroke, decorate.pad
-	local button = buttons.create
 
 	local function buildLayout(window, options)
 		local viewport = workspace.CurrentCamera.ViewportSize
-		screen.scale = math.min(options.Scale or 1.2, (viewport.X - 24) / 900, (viewport.Y - 24) / 700)
+		screen.scale = math.min(options.Scale or 1, (viewport.X - 24) / 800, (viewport.Y - 24) / 600)
 		screen.toastScale.Scale = math.clamp(screen.scale, 0.8, 1.2)
 
 		local frame = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0.5, -350 * screen.scale),
-			Size = UDim2.fromOffset(900, 700),
+			Position = UDim2.new(0.5, 0, 0.5, -300 * screen.scale),
+			Size = UDim2.fromOffset(800, 600),
 			Visible = false,
 			Theme = { BackgroundColor3 = "base" },
 		}, screen.gui)
 		corner(frame, 26)
 		stroke(frame)
 		window.frame = frame
-		window.scale = new("UIScale", { Scale = screen.scale * 0.92 }, frame)
+		window.scale = new("UIScale", { Scale = screen.scale }, frame)
 
 		local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
 		corner(aside, 26)
@@ -2078,6 +2041,8 @@ modules["window/layout"] = function()
 		}, aside)
 		list(window.sidebar, 4)
 		pad(window.sidebar, 4, 2)
+
+		local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true }, frame)
 
 		local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 2 }, frame)
 		window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
@@ -2120,7 +2085,7 @@ modules["window/layout"] = function()
 			window:Destroy()
 		end)
 
-		return frame, header, logo
+		return frame, header, logo, grip
 	end
 
 	return buildLayout
@@ -2195,7 +2160,6 @@ end
 
 modules["window/input"] = function()
 	local connections = import("core/connections")
-	local tween = import("util/tween")
 	local run = import("util/run")
 	local draggable = import("components/draggable")
 	local popups = import("components/popup")
@@ -2205,8 +2169,8 @@ modules["window/input"] = function()
 	local connect = connections.connect
 	local closePopup = popups.close
 
-	local function bindInput(window, frame, header, logo)
-		for _, handle in ipairs({ header, logo }) do
+	local function bindInput(window, frame, header, logo, grip)
+		for _, handle in ipairs({ header, logo, grip }) do
 			handle.Active = true
 			local start, origin
 			draggable(handle, function(position, began)
@@ -2215,7 +2179,7 @@ modules["window/input"] = function()
 					closePopup()
 				else
 					local d = position - start
-					tween(frame, { Position = origin + UDim2.fromOffset(d.X, d.Y) }, 0.08)
+					frame.Position = origin + UDim2.fromOffset(d.X, d.Y)
 				end
 			end)
 		end
@@ -2241,10 +2205,11 @@ modules["window/input"] = function()
 				window.search:CaptureFocus()
 				return
 			end
-			if processed or UserInputService:GetFocusedTextBox() then
+			local shift = name == "LeftShift" or name == "RightShift"
+			if UserInputService:GetFocusedTextBox() or (processed and not shift) then
 				return
 			end
-			if name == window.toggleKey then
+			if name == window.toggleKey or (shift and window.toggleKey == "Shift") then
 				window:SetVisibility(not window.visible)
 			end
 			for _, bind in ipairs(window.keybinds) do
@@ -2269,7 +2234,6 @@ modules["window/create"] = function()
 	local Velo = import("core/library")
 	local painter = import("core/theme")
 	local screen = import("core/screen")
-	local font = import("assets/font")
 	local fade = import("util/fade")
 	local loadingScreen = import("overlays/loading")
 	local keySystem = import("overlays/keySystem")
@@ -2281,7 +2245,6 @@ modules["window/create"] = function()
 
 	function Velo:CreateWindow(options)
 		screen.ensure()
-		font.load()
 		local config = options.ConfigurationSaving or {}
 		local folder = config.FolderName or "Velo"
 		if options.Theme then
@@ -2306,12 +2269,12 @@ modules["window/create"] = function()
 			folder = folder,
 			fileName = config.FileName or "config",
 			profile = (options.Profiles and options.Profiles[1]) or "default",
-			toggleKey = options.ToggleUIKeybind or "K",
+			toggleKey = options.ToggleUIKeybind or "Shift",
 		}, Window)
 
-		local frame, header, logo = buildLayout(window, options)
+		local frame, header, logo, grip = buildLayout(window, options)
 		buildHeader(window, options, header)
-		bindInput(window, frame, header, logo)
+		bindInput(window, frame, header, logo, grip)
 
 		task.defer(function()
 			if window.destroyed or not window.visible then

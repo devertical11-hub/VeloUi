@@ -12,19 +12,7 @@ local run = import("util/run")
 local corner, pad = decorate.corner, decorate.pad
 local button = buttons.create
 
-local function bell(parent)
-	local badge = new("Frame", { Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 0.85, Theme = { BackgroundColor3 = "accent" } }, parent)
-	corner(badge, 11)
-	local function part(x, y, width, height, radius)
-		local piece = new("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, height), Theme = { BackgroundColor3 = "accent" } }, badge)
-		corner(piece, radius)
-	end
-	part(16, 7, 2, 4, 1)
-	part(11, 10, 12, 14, 6)
-	part(11, 17, 12, 7, 1)
-	part(8, 22, 18, 3, 2)
-	part(15, 26, 4, 3, 2)
-end
+local BELL = "rbxassetid://10709775704"
 
 function Velo:Notify(options)
 	screen.ensure()
@@ -33,17 +21,19 @@ function Velo:Notify(options)
 		Position = UDim2.fromScale(1.2, 0),
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.12,
+		BackgroundTransparency = 0.3,
 		Theme = { BackgroundColor3 = "pop" },
 	}, holder)
-	corner(card, 16)
-	new("UIStroke", { Thickness = 1, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "edge" } }, card)
-	pad(card, 14, 14)
-	bell(card)
-	local body = new("Frame", { Position = UDim2.fromOffset(46, 0), Size = UDim2.new(1, -46, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
-	list(body, 5)
-	label(body, options.Title or "Notification", 15, "text", { Font = Enum.Font.GothamBold })
-	label(body, options.Content or "", 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+	corner(card, 14)
+	new("UIStroke", { Thickness = 1, Transparency = 0.88, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, card)
+	pad(card, 16, 14)
+	new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, card)
+	local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
+	list(body, 6)
+	label(body, options.Title or "Notification", 14, "text", { Font = Enum.Font.GothamBold })
+	if options.Content and options.Content ~= "" then
+		label(body, options.Content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+	end
 
 	local closed = false
 	local function close()
@@ -70,8 +60,10 @@ function Velo:Notify(options)
 	end
 
 	local duration = options.Duration or 4
-	local track = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 0.6, Theme = { BackgroundColor3 = "edge" } }, body)
-	local timer = new("Frame", { Size = UDim2.fromScale(1, 1), Theme = { BackgroundColor3 = "accent" } }, track)
+	local track = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 0.9, Theme = { BackgroundColor3 = "text" } }, body)
+	corner(track, 1)
+	local timer = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.4, Theme = { BackgroundColor3 = "accent" } }, track)
+	corner(timer, 1)
 	tween(timer, { Size = UDim2.fromScale(0, 1) }, duration, Enum.EasingStyle.Linear)
 
 	tween(card, { Position = UDim2.fromScale(0, 0) }, 0.35)

@@ -3,30 +3,28 @@ local new = import("util/create")
 local decorate = import("util/decorate")
 local list = import("util/layout")
 local label = import("components/label")
-local buttons = import("components/button")
 local meteor = import("components/meteor")
 local tween = import("util/tween")
 local Velo = import("core/library")
 
 local corner, stroke, pad = decorate.corner, decorate.stroke, decorate.pad
-local button = buttons.create
 
 local function buildLayout(window, options)
 	local viewport = workspace.CurrentCamera.ViewportSize
-	screen.scale = math.min(options.Scale or 1.2, (viewport.X - 24) / 900, (viewport.Y - 24) / 700)
+	screen.scale = math.min(options.Scale or 1, (viewport.X - 24) / 800, (viewport.Y - 24) / 600)
 	screen.toastScale.Scale = math.clamp(screen.scale, 0.8, 1.2)
 
 	local frame = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0.5, -350 * screen.scale),
-		Size = UDim2.fromOffset(900, 700),
+		Position = UDim2.new(0.5, 0, 0.5, -300 * screen.scale),
+		Size = UDim2.fromOffset(800, 600),
 		Visible = false,
 		Theme = { BackgroundColor3 = "base" },
 	}, screen.gui)
 	corner(frame, 26)
 	stroke(frame)
 	window.frame = frame
-	window.scale = new("UIScale", { Scale = screen.scale * 0.92 }, frame)
+	window.scale = new("UIScale", { Scale = screen.scale }, frame)
 
 	local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
 	corner(aside, 26)
@@ -44,6 +42,8 @@ local function buildLayout(window, options)
 	}, aside)
 	list(window.sidebar, 4)
 	pad(window.sidebar, 4, 2)
+
+	local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true }, frame)
 
 	local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 2 }, frame)
 	window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
@@ -86,7 +86,7 @@ local function buildLayout(window, options)
 		window:Destroy()
 	end)
 
-	return frame, header, logo
+	return frame, header, logo, grip
 end
 
 return buildLayout

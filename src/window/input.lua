@@ -1,5 +1,4 @@
 local connections = import("core/connections")
-local tween = import("util/tween")
 local run = import("util/run")
 local draggable = import("components/draggable")
 local popups = import("components/popup")
@@ -9,8 +8,8 @@ local UserInputService = game:GetService("UserInputService")
 local connect = connections.connect
 local closePopup = popups.close
 
-local function bindInput(window, frame, header, logo)
-	for _, handle in ipairs({ header, logo }) do
+local function bindInput(window, frame, header, logo, grip)
+	for _, handle in ipairs({ header, logo, grip }) do
 		handle.Active = true
 		local start, origin
 		draggable(handle, function(position, began)
@@ -19,7 +18,7 @@ local function bindInput(window, frame, header, logo)
 				closePopup()
 			else
 				local d = position - start
-				tween(frame, { Position = origin + UDim2.fromOffset(d.X, d.Y) }, 0.08)
+				frame.Position = origin + UDim2.fromOffset(d.X, d.Y)
 			end
 		end)
 	end
@@ -45,10 +44,11 @@ local function bindInput(window, frame, header, logo)
 			window.search:CaptureFocus()
 			return
 		end
-		if processed or UserInputService:GetFocusedTextBox() then
+		local shift = name == "LeftShift" or name == "RightShift"
+		if UserInputService:GetFocusedTextBox() or (processed and not shift) then
 			return
 		end
-		if name == window.toggleKey then
+		if name == window.toggleKey or (shift and window.toggleKey == "Shift") then
 			window:SetVisibility(not window.visible)
 		end
 		for _, bind in ipairs(window.keybinds) do

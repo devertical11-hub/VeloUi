@@ -5,18 +5,22 @@ local decorate = import("util/decorate")
 local corner = decorate.corner
 
 local function animateButton(button)
-	local scale = new("UIScale", {}, button)
+	local prop = button.BackgroundTransparency == 1 and "TextTransparency" or "BackgroundTransparency"
+	local function fadeTo(value, time)
+		tween(button, { [prop] = value }, time)
+	end
 	button.MouseEnter:Connect(function()
-		tween(scale, { Scale = 1.04 }, 0.15)
+		fadeTo(0.2, 0.12)
 	end)
 	button.MouseButton1Down:Connect(function()
-		tween(scale, { Scale = 0.92 }, 0.1)
+		fadeTo(0.4, 0.08)
 	end)
-	local function release()
-		tween(scale, { Scale = 1 }, 0.25, Enum.EasingStyle.Back)
-	end
-	button.MouseButton1Up:Connect(release)
-	button.MouseLeave:Connect(release)
+	button.MouseButton1Up:Connect(function()
+		fadeTo(0.2, 0.12)
+	end)
+	button.MouseLeave:Connect(function()
+		fadeTo(0, 0.15)
+	end)
 end
 
 local function button(parent, text, width, key)

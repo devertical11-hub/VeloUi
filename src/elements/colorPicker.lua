@@ -42,20 +42,29 @@ function Container:CreateColorPicker(options)
 			local h, s, v = obj.Color:ToHSV()
 			local radius = 75
 			local wheel = new("TextButton", { Position = UDim2.fromOffset(25, 14), Size = UDim2.fromOffset(150, 150), BackgroundTransparency = 1 }, frame)
-			for i = 0, 119 do
-				local angle = math.rad(i * 3)
-				local spoke = new("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromOffset(radius + math.cos(angle) * radius / 2, radius + math.sin(angle) * radius / 2),
-					Size = UDim2.fromOffset(radius, 5),
-					Rotation = i * 3,
+			for y = 0, 149 do
+				local dy = y + 0.5 - radius
+				local half = math.floor(math.sqrt(radius * radius - dy * dy) + 0.5)
+				local stops = {}
+				for i = 0, 16 do
+					local dx = (i / 8 - 1) * half
+					local hue = (math.atan2(dy, dx) / (math.pi * 2)) % 1
+					local saturation = math.min(math.sqrt(dx * dx + dy * dy) / radius, 1)
+					table.insert(stops, ColorSequenceKeypoint.new(i / 16, Color3.fromHSV(hue, saturation, 1)))
+				end
+				local line = new("Frame", {
+					Position = UDim2.fromOffset(radius - half, y),
+					Size = UDim2.fromOffset(half * 2, y < 149 and 2 or 1),
 					BackgroundColor3 = Color3.new(1, 1, 1),
 				}, wheel)
-				new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHSV(i / 120, 1, 1)) }, spoke)
+				new("UIGradient", { Color = ColorSequence.new(stops) }, line)
 			end
 			local dim = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 2 }, wheel)
 			corner(dim, radius)
-			local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ZIndex = 3 }, wheel)
+			local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.fromOffset(148, 148), BackgroundTransparency = 1, ZIndex = 3 }, wheel)
+			corner(ring, radius - 1)
+			new("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "pop" } }, ring)
+			local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ZIndex = 4 }, wheel)
 			corner(knob, 6)
 			new("UIStroke", { Thickness = 2, Color = Color3.new() }, knob)
 			local bright = new("TextButton", { Position = UDim2.fromOffset(12, 176), Size = UDim2.fromOffset(176, 16), BackgroundColor3 = Color3.new(1, 1, 1) }, frame)
@@ -74,7 +83,7 @@ function Container:CreateColorPicker(options)
 				local angle = h * math.pi * 2
 				knob.Position = UDim2.fromOffset(radius + math.cos(angle) * s * radius, radius + math.sin(angle) * s * radius)
 				gradient.Color = ColorSequence.new(Color3.new(), Color3.fromHSV(h, s, 1))
-				mark.Position = UDim2.fromScale(v, 0.5)
+				mark.Position = UDim2.new(v, (0.5 - v) * 4, 0.5, 0)
 				dim.BackgroundTransparency = math.max(v, 0.15)
 				hex.Text = "#" .. string.upper(obj.Color:ToHex())
 			end

@@ -1,6 +1,5 @@
 local Velo = import("core/library")
 local painter = import("core/theme")
-local screen = import("core/screen")
 local tween = import("util/tween")
 local fade = import("util/fade")
 local popups = import("components/popup")
@@ -43,7 +42,6 @@ function Window:SetVisibility(visible)
 		self.frame.Visible = true
 	end
 	fade.to(self.frame, visible, 0.25)
-	tween(self.scale, { Scale = screen.scale * (visible and 1 or 0.94) }, 0.25)
 	if not visible then
 		task.delay(0.26, function()
 			if not self.visible then

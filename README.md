@@ -27,13 +27,17 @@ See [`example.lua`](example.lua) for a full script.
 Config files are written only where `writefile` exists. Elsewhere (for example Roblox Studio) settings last for the session.
 In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 
+## Window
+
+- `Shift` (either side) hides and shows the window. Change it with `ToggleUIKeybind`.
+- The minimize button hides the window. The close button unloads the whole UI.
+- The window is 800×600 and shrinks to fit small screens. `Scale` in `CreateWindow` sets the preferred size.
+
 ## Assets
 
-Upload the `assets` folder together with `Velo.lua`, and set `Velo.AssetsURL` to its raw URL.
-Icons from `assets/icons/*.png` are embedded in `Velo.lua` as Base64 by the build script. The Inter font is downloaded from `assets/fonts`.
-Both need `getcustomasset`; without it the font falls back to Gotham and icons need `rbxassetid://` entries in `Velo.Icons`.
-
-Inter is licensed under the SIL Open Font License 1.1.
+Text uses the Inter font that Roblox hosts, and the notification bell is the [Lucide](https://lucide.dev) icon (ISC license).
+Tab icons from `assets/icons/*.png` are embedded in `Velo.lua` as Base64 by the build script. They need `getcustomasset`; without it use `rbxassetid://` entries in `Velo.Icons`.
+The files in `assets/fonts` are no longer loaded.
 
 ## Development
 
