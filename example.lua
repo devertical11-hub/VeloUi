@@ -8,59 +8,70 @@ local Window = Velo:CreateWindow({
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
 	Background = true,
+	ConfigurationSaving = {
+		Enabled = true,
+		FolderName = "Velo",
+		FileName = "config",
+	},
+	Profiles = { "default", "profile 2" },
 })
 
-Window:CreateTabGroup("Combat")
-local Combat = Window:CreateTab("Combat", "target")
+local function keyOptions(container, prefix, includeChecks, includeFovColor)
+	container:CreateKeybind({
+		Name = "Keybind",
+		CurrentKeybind = "None",
+		Flag = prefix .. "_key",
+	})
+	container:CreateDropdown({
+		Name = "Mode",
+		Options = { "Hold", "Toggle", "Always" },
+		CurrentOption = "Hold",
+		Flag = prefix .. "_mode",
+	})
+	if includeChecks then
+		container:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = prefix .. "_visibility" })
+		container:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = prefix .. "_team" })
+	end
+	container:CreateSlider({
+		Name = "FOV Radius",
+		Range = { 0, 360 },
+		Suffix = "°",
+		CurrentValue = 128,
+		Flag = prefix .. "_fov",
+	})
+	if includeFovColor then
+		container:CreateColorPicker({
+			Name = "FOV Color",
+			Color = Color3.fromRGB(255, 255, 255),
+			Flag = prefix .. "_fov_color",
+		})
+	end
+end
 
-Combat:CreateSection("Aimbot", "Left")
-local Aimbot = Combat:CreateToggle({
-	Name = "Aimbot",
-	Flag = "aimbot_enabled",
-})
-local AimbotOptions = Aimbot:AddOptions()
-AimbotOptions:CreateKeybind({
-	Name = "Keybind",
-	CurrentKeybind = "None",
-	Flag = "aimbot_key",
-})
-AimbotOptions:CreateDropdown({
-	Name = "Mode",
-	Options = { "Hold", "Toggle", "Always" },
-	CurrentOption = "Hold",
-	Flag = "aimbot_mode",
-})
-AimbotOptions:CreateToggle({
+Window:CreateTabGroup("Aimbot")
+local AimbotTab = Window:CreateTab("Aimbot", "target")
+AimbotTab:CreateSection("Aimbot", "Left")
+local Aimbot = AimbotTab:CreateToggle({ Name = "Aimbot", Flag = "aimbot_enabled" })
+keyOptions(Aimbot:AddOptions(), "aimbot", false, true)
+AimbotTab:CreateToggle({
 	Name = "Visibility Check",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "aimbot_visibility",
 })
-AimbotOptions:CreateToggle({
+AimbotTab:CreateToggle({
 	Name = "Team Check",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "aimbot_team",
 })
-AimbotOptions:CreateSlider({
-	Name = "FOV Radius",
-	Range = { 0, 360 },
-	Suffix = "°",
-	CurrentValue = 128,
-	Flag = "aimbot_fov",
-})
-AimbotOptions:CreateColorPicker({
-	Name = "FOV Color",
-	Color = Color3.fromRGB(255, 255, 255),
-	Flag = "aimbot_fov_color",
-})
-Combat:CreateDropdown({
+AimbotTab:CreateDropdown({
 	Name = "Target Part",
 	Options = { "Head", "HumanoidRootPart", "Torso" },
 	CurrentOption = "Head",
 	Flag = "aimbot_target_part",
 })
-Combat:CreateSlider({
+AimbotTab:CreateSlider({
 	Name = "Smoothness",
 	Range = { 0, 100 },
 	Suffix = "%",
@@ -68,54 +79,28 @@ Combat:CreateSlider({
 	Flag = "aimbot_smoothness",
 })
 
-Combat:CreateSection("Silent Aim", "Right")
-local SilentAim = Combat:CreateToggle({
-	Name = "Silent Aim",
-	Flag = "silent_aim_enabled",
-})
-local SilentOptions = SilentAim:AddOptions()
-SilentOptions:CreateKeybind({
-	Name = "Keybind",
-	CurrentKeybind = "None",
-	Flag = "silent_aim_key",
-})
-SilentOptions:CreateDropdown({
-	Name = "Mode",
-	Options = { "Hold", "Toggle", "Always" },
-	CurrentOption = "Hold",
-	Flag = "silent_aim_mode",
-})
-SilentOptions:CreateToggle({
+AimbotTab:CreateSection("Silent Aim", "Right")
+local SilentAim = AimbotTab:CreateToggle({ Name = "Silent Aim", Flag = "silent_aim_enabled" })
+keyOptions(SilentAim:AddOptions(), "silent_aim", false, true)
+AimbotTab:CreateToggle({
 	Name = "Ignore Walls",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "silent_aim_ignore_walls",
 })
-SilentOptions:CreateToggle({
+AimbotTab:CreateToggle({
 	Name = "Visibility Check",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "silent_aim_visibility",
 })
-SilentOptions:CreateSlider({
-	Name = "FOV Radius",
-	Range = { 0, 360 },
-	Suffix = "°",
-	CurrentValue = 128,
-	Flag = "silent_aim_fov",
-})
-SilentOptions:CreateColorPicker({
-	Name = "FOV Color",
-	Color = Color3.fromRGB(255, 255, 255),
-	Flag = "silent_aim_fov_color",
-})
-Combat:CreateDropdown({
+AimbotTab:CreateDropdown({
 	Name = "Target Part",
 	Options = { "Head", "HumanoidRootPart", "Torso" },
 	CurrentOption = "Head",
 	Flag = "silent_aim_target_part",
 })
-Combat:CreateSlider({
+AimbotTab:CreateSlider({
 	Name = "Hit Chance",
 	Range = { 0, 100 },
 	Suffix = "%",
@@ -123,11 +108,8 @@ Combat:CreateSlider({
 	Flag = "silent_aim_hit_chance",
 })
 
-Combat:CreateSection("Triggerbot", "Left")
-local Triggerbot = Combat:CreateToggle({
-	Name = "Triggerbot",
-	Flag = "triggerbot_enabled",
-})
+AimbotTab:CreateSection("Triggerbot", "Left")
+local Triggerbot = AimbotTab:CreateToggle({ Name = "Triggerbot", Flag = "triggerbot_enabled" })
 local TriggerOptions = Triggerbot:AddOptions()
 TriggerOptions:CreateKeybind({
 	Name = "Keybind",
@@ -140,29 +122,122 @@ TriggerOptions:CreateDropdown({
 	CurrentOption = "Hold",
 	Flag = "triggerbot_mode",
 })
-TriggerOptions:CreateToggle({
-	Name = "Team Check",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "triggerbot_team",
-})
 TriggerOptions:CreateDropdown({
 	Name = "Target Part",
 	Options = { "Head", "HumanoidRootPart", "Torso" },
 	CurrentOption = "Head",
 	Flag = "triggerbot_target_part",
 })
-Combat:CreateSlider({
+AimbotTab:CreateToggle({
+	Name = "Team Check",
+	Style = "Checkbox",
+	CurrentValue = false,
+	Flag = "triggerbot_team",
+})
+AimbotTab:CreateSlider({
 	Name = "Delay",
 	Range = { 0, 1000 },
 	Suffix = "ms",
 	CurrentValue = 0,
 	Flag = "triggerbot_delay",
 })
-Combat:CreateToggle({
+AimbotTab:CreateToggle({
 	Name = "Burst",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "triggerbot_burst",
 })
 
+Window:CreateTabGroup("Visuals")
+local VisualsTab = Window:CreateTab("Visuals", "eye")
+VisualsTab:CreateSection("ESP", "Left")
+local ESP = VisualsTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
+local ESPOptions = ESP:AddOptions()
+ESPOptions:CreateToggle({ Name = "Boxes", Style = "Checkbox", Flag = "esp_boxes" })
+ESPOptions:CreateToggle({ Name = "Names", Style = "Checkbox", Flag = "esp_names" })
+ESPOptions:CreateToggle({ Name = "Distance", Style = "Checkbox", Flag = "esp_distance" })
+ESPOptions:CreateToggle({ Name = "Health Bar", Style = "Checkbox", Flag = "esp_health" })
+ESPOptions:CreateToggle({ Name = "Team Check", Style = "Checkbox", Flag = "esp_team" })
+ESPOptions:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "esp_distance_limit" })
+ESPOptions:CreateColorPicker({ Name = "ESP Color", Color = Color3.fromRGB(255, 255, 255), Flag = "esp_color" })
+
+VisualsTab:CreateSection("Chams", "Right")
+local Chams = VisualsTab:CreateToggle({ Name = "Chams", Flag = "chams_enabled" })
+local ChamsOptions = Chams:AddOptions()
+ChamsOptions:CreateToggle({ Name = "Fill", Style = "Checkbox", Flag = "chams_fill" })
+ChamsOptions:CreateToggle({ Name = "Outline", Style = "Checkbox", Flag = "chams_outline" })
+ChamsOptions:CreateColorPicker({ Name = "Fill Color", Color = Color3.fromRGB(255, 80, 80), Flag = "chams_fill_color" })
+ChamsOptions:CreateColorPicker({ Name = "Outline Color", Color = Color3.fromRGB(255, 255, 255), Flag = "chams_outline_color" })
+ChamsOptions:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "chams_distance" })
+
+VisualsTab:CreateSection("World", "Left")
+VisualsTab:CreateToggle({ Name = "Fullbright", Flag = "fullbright" })
+VisualsTab:CreateToggle({ Name = "No Fog", Flag = "no_fog" })
+VisualsTab:CreateToggle({ Name = "Crosshair", Flag = "crosshair" })
+VisualsTab:CreateColorPicker({ Name = "Crosshair Color", Color = Color3.fromRGB(255, 255, 255), Flag = "crosshair_color" })
+VisualsTab:CreateSlider({ Name = "Crosshair Size", Range = { 2, 30 }, Suffix = "px", CurrentValue = 8, Flag = "crosshair_size" })
+
+Window:CreateTabGroup("Config")
+local ConfigTab = Window:CreateTab("Config", "settings")
+ConfigTab:CreateSection("Profiles", "Left")
+local Profile = ConfigTab:CreateDropdown({
+	Name = "Active profile",
+	Options = Window.profile and { "default", "profile 2" } or { "default", "profile 2" },
+	CurrentOption = Window.profile or "default",
+})
+Profile.Callback = function(options)
+	Window.profile = options[1]
+	Window:LoadConfiguration()
+end
+ConfigTab:CreateButton({
+	Name = "Save configuration",
+	Text = "Save",
+	Callback = function()
+		Window:SaveConfiguration()
+		Velo:Notify({ Title = "Configuration saved" })
+	end,
+})
+ConfigTab:CreateButton({
+	Name = "Load configuration",
+	Text = "Load",
+	Callback = function()
+		local loaded = Window:LoadConfiguration()
+		Velo:Notify({ Title = loaded and "Configuration loaded" or "No saved configuration" })
+	end,
+})
+ConfigTab:CreateButton({
+	Name = "Reset configuration",
+	Text = "Reset",
+	Callback = function()
+		Window:ResetConfiguration()
+		Velo:Notify({ Title = "Configuration reset" })
+	end,
+})
+
+ConfigTab:CreateSection("Interface", "Right")
+ConfigTab:CreateDropdown({
+	Name = "Theme",
+	Options = { "Dark", "Light", "Amethyst", "Ocean", "Green", "Amber" },
+	CurrentOption = "Dark",
+	Callback = function(options)
+		Window:SetTheme(options[1])
+	end,
+})
+ConfigTab:CreateToggle({
+	Name = "Graphic background",
+	CurrentValue = true,
+	Callback = function(enabled)
+		Window:SetBackground(enabled)
+	end,
+})
+ConfigTab:CreateSlider({
+	Name = "Background opacity",
+	Range = { 0, 100 },
+	Suffix = "%",
+	CurrentValue = 40,
+	Callback = function(value)
+		Window:SetBackgroundTransparency(value / 100)
+	end,
+})
+
+Window:LoadConfiguration()
