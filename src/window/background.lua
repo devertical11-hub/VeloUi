@@ -1,6 +1,7 @@
 local new = import("util/create")
 local decorate = import("util/decorate")
 local Window = import("window/base")
+local iconImage = import("assets/icon")
 
 local corner = decorate.corner
 
@@ -63,6 +64,9 @@ local function redraw(window)
 		end
 	end
 	local image = settings.image
+	if image == nil then
+		image = iconImage("background")
+	end
 	if image then
 		new("ImageLabel", {
 			Size = UDim2.fromScale(1, 1),

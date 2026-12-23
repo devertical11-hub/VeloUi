@@ -14,6 +14,9 @@ def icons_module():
     for path in sorted(ICONS.glob("*.png")):
         data = base64.b64encode(path.read_bytes()).decode()
         lines.append(f'\t["{path.stem}"] = "{data}",')
+    background = ROOT / "assets" / "background.webp.b64"
+    if background.exists():
+        lines.append(f'\t["background"] = "{background.read_text(encoding="ascii").strip()}",')
     lines.append("}")
     return "\n".join(lines) + "\n"
 
