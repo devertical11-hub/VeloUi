@@ -6,8 +6,11 @@ local function properties(obj)
 	if obj:IsA("UIStroke") then
 		return { "Transparency" }
 	end
-	if not obj:IsA("GuiObject") then
+	if not obj:IsA("GuiObject") or (obj.Parent and obj.Parent:IsA("CanvasGroup")) then
 		return {}
+	end
+	if obj:IsA("CanvasGroup") then
+		return { "GroupTransparency" }
 	end
 	local props = { "BackgroundTransparency" }
 	if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
