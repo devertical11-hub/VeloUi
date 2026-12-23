@@ -13,7 +13,7 @@ local function iconImage(icon)
 	if string.sub(data, 1, 3) == "rbx" then
 		return data
 	end
-	local extension = icon == "background" and ".webp" or ".png"
+	local extension = (icon == "background" or icon == "loading") and ".webp" or ".png"
 	return customAsset(icon .. extension, function()
 		return decode(data)
 	end) or ""
