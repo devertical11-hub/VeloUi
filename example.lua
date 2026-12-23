@@ -149,9 +149,9 @@ AimbotTab:CreateToggle({
 })
 
 Window:CreateTabGroup("Visuals")
-local VisualsTab = Window:CreateTab("Visuals", "brush")
-VisualsTab:CreateSection("ESP", "Left")
-local ESP = VisualsTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
+local ESPTab = Window:CreateTab("ESP", "list")
+ESPTab:CreateSection("ESP", "Left")
+local ESP = ESPTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
 local ESPOptions = ESP:AddOptions()
 ESPOptions:CreateToggle({ Name = "Boxes", Style = "Checkbox", Flag = "esp_boxes" })
 ESPOptions:CreateToggle({ Name = "Names", Style = "Checkbox", Flag = "esp_names" })
@@ -161,8 +161,10 @@ ESPOptions:CreateToggle({ Name = "Team Check", Style = "Checkbox", Flag = "esp_t
 ESPOptions:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "esp_distance_limit" })
 ESPOptions:CreateColorPicker({ Name = "ESP Color", Color = Color3.fromRGB(255, 255, 255), Flag = "esp_color" })
 
-VisualsTab:CreateSection("Chams", "Right")
-local Chams = VisualsTab:CreateToggle({ Name = "Chams", Flag = "chams_enabled" })
+
+local ChamsTab = Window:CreateTab("Chams", "brush")
+ChamsTab:CreateSection("Chams", "Right")
+local Chams = ChamsTab:CreateToggle({ Name = "Chams", Flag = "chams_enabled" })
 local ChamsOptions = Chams:AddOptions()
 ChamsOptions:CreateToggle({ Name = "Fill", Style = "Checkbox", Flag = "chams_fill" })
 ChamsOptions:CreateToggle({ Name = "Outline", Style = "Checkbox", Flag = "chams_outline" })
@@ -170,12 +172,15 @@ ChamsOptions:CreateColorPicker({ Name = "Fill Color", Color = Color3.fromRGB(255
 ChamsOptions:CreateColorPicker({ Name = "Outline Color", Color = Color3.fromRGB(255, 255, 255), Flag = "chams_outline_color" })
 ChamsOptions:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "chams_distance" })
 
-VisualsTab:CreateSection("World", "Left")
-VisualsTab:CreateToggle({ Name = "Fullbright", Flag = "fullbright" })
-VisualsTab:CreateToggle({ Name = "No Fog", Flag = "no_fog" })
-VisualsTab:CreateToggle({ Name = "Crosshair", Flag = "crosshair" })
-VisualsTab:CreateColorPicker({ Name = "Crosshair Color", Color = Color3.fromRGB(255, 255, 255), Flag = "crosshair_color" })
-VisualsTab:CreateSlider({ Name = "Crosshair Size", Range = { 2, 30 }, Suffix = "px", CurrentValue = 8, Flag = "crosshair_size" })
+
+local WorldTab = Window:CreateTab("World", "sliders")
+WorldTab:CreateSection("World", "Left")
+WorldTab:CreateToggle({ Name = "Fullbright", Flag = "fullbright" })
+WorldTab:CreateToggle({ Name = "No Fog", Flag = "no_fog" })
+WorldTab:CreateToggle({ Name = "Crosshair", Flag = "crosshair" })
+WorldTab:CreateColorPicker({ Name = "Crosshair Color", Color = Color3.fromRGB(255, 255, 255), Flag = "crosshair_color" })
+WorldTab:CreateSlider({ Name = "Crosshair Size", Range = { 2, 30 }, Suffix = "px", CurrentValue = 8, Flag = "crosshair_size" })
+
 
 Window:CreateTabGroup("Config")
 local ConfigTab = Window:CreateTab("Config", "settings")
@@ -214,8 +219,10 @@ ConfigTab:CreateButton({
 	end,
 })
 
-ConfigTab:CreateSection("Interface", "Right")
-ConfigTab:CreateDropdown({
+
+local InterfaceTab = Window:CreateTab("Interface", "brush")
+InterfaceTab:CreateSection("Interface", "Right")
+InterfaceTab:CreateDropdown({
 	Name = "Theme",
 	Options = { "Dark", "Light", "Amethyst", "Ocean", "Green", "Amber" },
 	CurrentOption = "Dark",
@@ -223,14 +230,14 @@ ConfigTab:CreateDropdown({
 		Window:SetTheme(options[1])
 	end,
 })
-ConfigTab:CreateToggle({
+InterfaceTab:CreateToggle({
 	Name = "Graphic background",
 	CurrentValue = true,
 	Callback = function(enabled)
 		Window:SetBackground(enabled)
 	end,
 })
-ConfigTab:CreateSlider({
+InterfaceTab:CreateSlider({
 	Name = "Background opacity",
 	Range = { 0, 100 },
 	Suffix = "%",
