@@ -149,7 +149,7 @@ AimbotTab:CreateToggle({
 })
 
 Window:CreateTabGroup("Visuals")
-local VisualsTab = Window:CreateTab("Visuals", "eye")
+local VisualsTab = Window:CreateTab("Visuals", "target")
 VisualsTab:CreateSection("ESP", "Left")
 local ESP = VisualsTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
 local ESPOptions = ESP:AddOptions()
@@ -180,15 +180,15 @@ VisualsTab:CreateSlider({ Name = "Crosshair Size", Range = { 2, 30 }, Suffix = "
 Window:CreateTabGroup("Config")
 local ConfigTab = Window:CreateTab("Config", "settings")
 ConfigTab:CreateSection("Profiles", "Left")
-local Profile = ConfigTab:CreateDropdown({
+ConfigTab:CreateDropdown({
 	Name = "Active profile",
-	Options = Window.profile and { "default", "profile 2" } or { "default", "profile 2" },
+	Options = { "default", "profile 2" },
 	CurrentOption = Window.profile or "default",
+	Callback = function(options)
+		Window.profile = options[1]
+		Window:LoadConfiguration()
+	end,
 })
-Profile.Callback = function(options)
-	Window.profile = options[1]
-	Window:LoadConfiguration()
-end
 ConfigTab:CreateButton({
 	Name = "Save configuration",
 	Text = "Save",
