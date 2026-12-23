@@ -53,35 +53,28 @@ local function loadingScreen(title, subtitle)
 		ZIndex = 21,
 	}, card)
 
-	local logo = new("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 25),
-		Size = UDim2.new(0.8, 0, 0, 112),
+	local logoPosition = UDim2.new(0.1, 0, 0, 25)
+	local logoSize = UDim2.new(0.8, 0, 0, 125)
+	new("ImageLabel", {
+		Position = logoPosition,
+		Size = logoSize,
 		BackgroundTransparency = 1,
-		Text = "VELO",
-		TextColor3 = Color3.fromRGB(42, 43, 49),
-		TextSize = 102,
-		Font = Enum.Font.GothamBlack,
-		TextScaled = true,
+		Image = iconImage("loading-outline") or "",
+		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 22,
 	}, card)
-	local outline = new("UIStroke", { Color = Color3.fromRGB(105, 106, 115), Transparency = 0.65, Thickness = 2 }, logo)
 	local reveal = new("Frame", {
-		Position = UDim2.new(0.1, 0, 0, 25),
-		Size = UDim2.new(0, 0, 0, 112),
-		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromOffset(52, 25),
+		Size = UDim2.fromOffset(42, 125),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		ZIndex = 23,
 	}, card)
-	local brightLogo = new("TextLabel", {
-		Size = UDim2.new(1, 0, 1, 0),
+	new("ImageLabel", {
+		Size = UDim2.fromOffset(416, 125),
 		BackgroundTransparency = 1,
-		Text = "VELO",
-		TextColor3 = white,
-		TextSize = 102,
-		Font = Enum.Font.GothamBlack,
-		TextScaled = true,
+		Image = iconImage("loading-fill") or "",
+		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 23,
 	}, reveal)
 
@@ -130,6 +123,7 @@ local function loadingScreen(title, subtitle)
 		task.wait(index == #steps and 0.25 or 0.8)
 	end
 	tween(card, { GroupTransparency = 1 }, 0.2)
+	tween(stroke, { Transparency = 1 }, 0.2)
 	tween(shade, { BackgroundTransparency = 1 }, 0.2)
 	task.wait(0.22)
 	shade:Destroy()
