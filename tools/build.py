@@ -20,6 +20,10 @@ def icons_module():
     loading = ROOT / "assets" / "loading.webp.b64"
     if loading.exists():
         lines.append(f'\t["loading"] = "{loading.read_text(encoding="ascii").strip()}",')
+    for key in ("loading-outline", "loading-fill"):
+        logo = ROOT / "assets" / f"{key}.png.b64"
+        if logo.exists():
+            lines.append(f'\t["{key}"] = "{logo.read_text(encoding="ascii").strip()}",')
     lines.append("}")
     return "\n".join(lines) + "\n"
 
