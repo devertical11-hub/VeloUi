@@ -38,13 +38,13 @@ In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 
 ## Background
 
-`Background = true` draws a graphic of rings and dots behind the window. A table configures it:
+`Background = true` draws the bundled graphic background image behind the window. A table configures it:
 
 ```lua
 Background = {
 	Transparency = 0.4, -- 0 is strongest, 1 is invisible
 	Color = Color3.fromRGB(255, 255, 255), -- follows the theme's text color when omitted
-	Image = 1234567890, -- your own image instead of the built-in graphic
+	Image = 1234567890, -- optional Roblox asset id instead of the bundled image
 }
 ```
 
