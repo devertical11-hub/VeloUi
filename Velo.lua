@@ -856,6 +856,7 @@ modules["window/background"] = function()
 	local new = import("util/create")
 	local decorate = import("util/decorate")
 	local Window = import("window/base")
+	local iconImage = import("assets/icon")
 
 	local corner = decorate.corner
 
@@ -918,6 +919,9 @@ modules["window/background"] = function()
 			end
 		end
 		local image = settings.image
+		if image == nil then
+			image = iconImage("background")
+		end
 		if image then
 			new("ImageLabel", {
 				Size = UDim2.fromScale(1, 1),
@@ -971,6 +975,7 @@ modules["window/background"] = function()
 	end
 
 	return { cardTransparency = cardTransparency }
+
 end
 
 modules["assets/base64"] = function()
@@ -1034,12 +1039,14 @@ modules["assets/icon"] = function()
 		if string.sub(data, 1, 3) == "rbx" then
 			return data
 		end
-		return customAsset(icon .. ".png", function()
+		local extension = icon == "background" and ".webp" or ".png"
+		return customAsset(icon .. extension, function()
 			return decode(data)
 		end) or ""
 	end
 
 	return iconImage
+
 end
 
 modules["elements/button"] = function()
