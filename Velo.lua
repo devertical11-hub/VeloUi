@@ -537,12 +537,12 @@ modules["overlays/loading"] = function()
 			Size = logoSize,
 			BackgroundTransparency = 1,
 			Image = iconImage("loading-outline") or "",
-			ScaleType = Enum.ScaleType.Fit,
+			ScaleType = Enum.ScaleType.Stretch,
 			ZIndex = 22,
 		}, card)
 		local reveal = new("Frame", {
 			Position = UDim2.fromOffset(52, 25),
-			Size = UDim2.fromOffset(42, 125),
+			Size = UDim2.new(0.08, 0, 0, 125),
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
 			ZIndex = 23,
@@ -551,7 +551,7 @@ modules["overlays/loading"] = function()
 			Size = UDim2.fromOffset(416, 125),
 			BackgroundTransparency = 1,
 			Image = iconImage("loading-fill") or "",
-			ScaleType = Enum.ScaleType.Fit,
+			ScaleType = Enum.ScaleType.Stretch,
 			ZIndex = 23,
 		}, reveal)
 
