@@ -7,6 +7,7 @@ local Window = Velo:CreateWindow({
 	LoadingSubtitle = "Loading interface",
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
+	Background = { Transparency = 0.4 },
 	Profiles = { "default", "profile 2" },
 	ConfigurationSaving = { Enabled = true, FolderName = "Velo", FileName = "example" },
 })
@@ -90,6 +91,9 @@ Settings:CreateKeybind({ Name = "Toggle UI key", CurrentKeybind = Window.toggleB
 Settings:CreateButton({ Name = "Destroy UI", Text = "Destroy", Callback = function()
 	Velo:Notify({ Title = "Destroy the UI?", Duration = 8, Actions = { { Name = "Destroy", Callback = function() Window:Destroy() end }, { Name = "Cancel" } } })
 end })
+Settings:CreateSection("Background", "Right")
+Settings:CreateToggle({ Name = "Graphic background", CurrentValue = Window.background.enabled, Flag = "background", Callback = function(on) Window:SetBackground(on) end })
+Settings:CreateSlider({ Name = "Transparency", Range = { 5, 95 }, Suffix = "%", CurrentValue = Window.background.transparency * 100, Flag = "backgroundTransparency", Callback = function(value) Window:SetBackgroundTransparency(value / 100) end })
 Settings:CreateSection("Configuration", "Left")
 Settings:CreateToggle({ Name = "Auto save", CurrentValue = true, Callback = function(on) Window.autoSave = on end })
 Settings:CreateButton({ Name = "Save", Text = "Save", Callback = function() Window:SaveConfiguration() note("Config saved") end })

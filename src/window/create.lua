@@ -8,6 +8,7 @@ local Window = import("window/base")
 local buildLayout = import("window/layout")
 local buildHeader = import("window/header")
 local bindInput = import("window/input")
+import("window/background")
 
 local function keyName(key, default)
 	if typeof(key) == "EnumItem" then
@@ -34,6 +35,7 @@ function Velo:CreateWindow(options)
 
 	local window = setmetatable({
 		tabs = {},
+		background = { enabled = false, transparency = 0.4 },
 		order = 0,
 		keybinds = {},
 		defaults = {},
@@ -48,6 +50,10 @@ function Velo:CreateWindow(options)
 
 	local frame, header, logo, grip = buildLayout(window, options)
 	buildHeader(window, options, header)
+	window:SetBackgroundTransparency(window.background.transparency)
+	if options.Background then
+		window:SetBackground(options.Background)
+	end
 	bindInput(window, frame, header, logo, grip)
 
 	task.defer(function()

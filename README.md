@@ -12,7 +12,7 @@ See [`example.lua`](example.lua) for a full script.
 
 | Call | Notes |
 |---|---|
-| `Velo:CreateWindow(options)` | `Name`, `LoadingTitle`, `LoadingSubtitle`, `Theme`, `ToggleUIKeybind`, `SearchKeybind`, `Scale`, `Profiles`, `ConfigurationSaving`, `KeySystem`, `KeySettings`, `Discord` |
+| `Velo:CreateWindow(options)` | `Name`, `LoadingTitle`, `LoadingSubtitle`, `Theme`, `ToggleUIKeybind`, `SearchKeybind`, `Scale`, `Background`, `Profiles`, `ConfigurationSaving`, `KeySystem`, `KeySettings`, `Discord` |
 | `Velo:Notify(options)` | `Title`, `Content`, `Duration`, `Actions = {{Name, Callback}}` |
 | `Window:CreateTabGroup(name)` / `CreateTab(name, icon)` | `icon` is `"home"`, `"drop"`, `"sliders"`, `"search"`, `"target"`, `"run"`, `"list"`, `"brush"`, `"settings"`, `"save"`, `"code"`, `"document"`, or an asset id |
 | `Tab:CreateSection(name)` | Following elements go into this section |
@@ -35,6 +35,20 @@ In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 - `Ctrl` + `K` focuses the search box. Change the letter with `SearchKeybind`.
 - The minimize button hides the window. The close button unloads the whole UI.
 - The window is 800×600 and shrinks to fit small screens. `Scale` in `CreateWindow` sets the preferred size.
+
+## Background
+
+`Background = true` draws a graphic of rings and dots behind the window. A table configures it:
+
+```lua
+Background = {
+	Transparency = 0.4, -- 0 is strongest, 1 is invisible
+	Color = Color3.fromRGB(255, 255, 255), -- follows the theme's text color when omitted
+	Image = 1234567890, -- your own image instead of the built-in graphic
+}
+```
+
+Change it later with `Window:SetBackground(true, false or a table)` and `Window:SetBackgroundTransparency(value)`.
 
 ## Assets
 

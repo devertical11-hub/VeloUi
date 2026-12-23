@@ -6,7 +6,7 @@ local tween = import("util/tween")
 local decorate = import("util/decorate")
 local list = import("util/layout")
 local label = import("components/label")
-local buttons = import("components/button")
+local background = import("window/background")
 local popups = import("components/popup")
 local iconImage = import("assets/icon")
 
@@ -24,7 +24,6 @@ import("elements/divider")
 local Container = base.Container
 local theme = painter.theme
 local corner, pad = decorate.corner, decorate.pad
-local button = buttons.create
 local closePopup = popups.close
 
 local Tab = setmetatable({}, Container)
@@ -38,10 +37,11 @@ function Tab:CreateSection(name, side)
 	list(frame, 7)
 	label(frame, "    " .. name, 12, "sub")
 	local card = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Theme = { BackgroundColor3 = "panel" } }, frame)
+	card.BackgroundTransparency = background.cardTransparency(self.window)
 	corner(card, 18)
 	pad(card, 14)
 	list(card)
-	local section = setmetatable({ window = self.window, rows = {}, frame = frame, name = string.lower(name) }, Container)
+	local section = setmetatable({ window = self.window, rows = {}, frame = frame, name = string.lower(name), card = card }, Container)
 	function section:_card()
 		return card
 	end
@@ -65,10 +65,8 @@ end
 
 function Window:CreateTab(name, icon)
 	self.order += 1
-	local b = button(self.sidebar, "", 164, "panel")
-	b.Size = UDim2.new(1, 0, 0, 38)
-	b.LayoutOrder = self.order
-	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
+	local b = new("TextButton", { Size = UDim2.new(1, 0, 0, 38), LayoutOrder = self.order, BackgroundTransparency = 1, Theme = { BackgroundColor3 = "hi" } }, self.sidebar)
+	corner(b, 12)
 	local offset = 12
 	local iconScale
 	if icon then
@@ -111,10 +109,20 @@ function Window:CreateTab(name, icon)
 	b.MouseButton1Click:Connect(function()
 		self:SelectTab(tab)
 	end)
+	local function hover(transparency)
+		if self.selected ~= tab then
+			tween(b, { BackgroundTransparency = transparency }, 0.15)
+		end
+	end
+	b.MouseEnter:Connect(function()
+		hover(0.5)
+	end)
+	b.MouseLeave:Connect(function()
+		hover(1)
+	end)
 	if not self.selected then
 		self:SelectTab(tab)
 	else
-		b.BackgroundColor3 = theme.panel
 		title.TextColor3 = theme.sub
 	end
 	return tab
@@ -155,7 +163,7 @@ function Window:SelectTab(tab)
 		if other.iconScale then
 			tween(other.iconScale, { Scale = on and 1.12 or 1 })
 		end
-		tween(other.button, { BackgroundColor3 = on and theme.hi or theme.panel })
+		tween(other.button, { BackgroundTransparency = on and 0 or 1 })
 		tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 	end
 	self:_filter()

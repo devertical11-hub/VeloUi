@@ -56,7 +56,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 
-	local Velo = { Flags = {}, Version = "1.1.0" }
+	local Velo = { Flags = {}, Version = "1.2.0" }
 
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/assets/"
@@ -852,6 +852,127 @@ modules["elements/container"] = function()
 	return { Container = Container, element = element, register = register, changed = changed }
 end
 
+modules["window/background"] = function()
+	local new = import("util/create")
+	local decorate = import("util/decorate")
+	local Window = import("window/base")
+
+	local corner = decorate.corner
+
+	local CARD_TRANSPARENCY = 0.2
+
+	local function drawPattern(holder, color)
+		local function tinted(props, property)
+			if color then
+				props[property] = color
+			else
+				props.Theme = { [property] = "text" }
+			end
+			return props
+		end
+
+		local sheen = new("Frame", tinted({ Size = UDim2.fromScale(1, 1) }, "BackgroundColor3"), holder)
+		new("UIGradient", {
+			Rotation = 35,
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.85),
+				NumberSequenceKeypoint.new(0.5, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+		}, sheen)
+
+		local function ring(x, y, radius, transparency)
+			local circle = new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(x, y),
+				Size = UDim2.fromOffset(radius * 2, radius * 2),
+				BackgroundTransparency = 1,
+			}, holder)
+			corner(circle, radius)
+			new("UIStroke", tinted({ Thickness = 1.5, Transparency = transparency }, "Color"), circle)
+		end
+		for i = 0, 5 do
+			ring(800, 0, 80 + i * 60, 0.3 + i * 0.1)
+		end
+		for i = 0, 2 do
+			ring(184, 600, 60 + i * 50, 0.45 + i * 0.15)
+		end
+
+		for column = 0, 10 do
+			for row = 0, 6 do
+				local dot = new("Frame", tinted({
+					Position = UDim2.fromOffset(608 + column * 16, 478 + row * 16),
+					Size = UDim2.fromOffset(3, 3),
+					BackgroundTransparency = 0.85 - (column + row) * 0.04,
+				}, "BackgroundColor3"), holder)
+				corner(dot, 2)
+			end
+		end
+	end
+
+	local function redraw(window)
+		local holder, settings = window.backdrop, window.background
+		for _, child in ipairs(holder:GetChildren()) do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
+		end
+		local image = settings.image
+		if image then
+			new("ImageLabel", {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Image = type(image) == "number" and "rbxassetid://" .. image or image,
+				ImageColor3 = settings.color or Color3.new(1, 1, 1),
+				ScaleType = Enum.ScaleType.Crop,
+			}, holder)
+		else
+			drawPattern(holder, settings.color)
+		end
+		settings.drawn = true
+	end
+
+	local function cardTransparency(window)
+		return window.background.enabled and CARD_TRANSPARENCY or 0
+	end
+
+	function Window:SetBackgroundTransparency(value)
+		self.background.transparency = math.clamp(value, 0, 1)
+		self.backdrop.GroupTransparency = self.background.transparency
+	end
+
+	function Window:SetBackground(value)
+		local settings = self.background
+		if type(value) == "table" then
+			if value.Image ~= nil then
+				settings.image = value.Image or nil
+				settings.drawn = false
+			end
+			if value.Color ~= nil then
+				settings.color = value.Color or nil
+				settings.drawn = false
+			end
+			if value.Transparency then
+				self:SetBackgroundTransparency(value.Transparency)
+			end
+			settings.enabled = value.Enabled ~= false
+		else
+			settings.enabled = value == true
+		end
+		if settings.enabled and not settings.drawn then
+			redraw(self)
+		end
+		self.backdrop.Visible = settings.enabled
+		for _, tab in ipairs(self.tabs) do
+			for _, section in ipairs(tab.sections) do
+				section.card.BackgroundTransparency = cardTransparency(self)
+			end
+		end
+	end
+
+	return { cardTransparency = cardTransparency }
+end
+
 modules["assets/base64"] = function()
 	local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
@@ -1585,7 +1706,7 @@ modules["window/tabs"] = function()
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
 	local label = import("components/label")
-	local buttons = import("components/button")
+	local background = import("window/background")
 	local popups = import("components/popup")
 	local iconImage = import("assets/icon")
 
@@ -1603,7 +1724,6 @@ modules["window/tabs"] = function()
 	local Container = base.Container
 	local theme = painter.theme
 	local corner, pad = decorate.corner, decorate.pad
-	local button = buttons.create
 	local closePopup = popups.close
 
 	local Tab = setmetatable({}, Container)
@@ -1617,10 +1737,11 @@ modules["window/tabs"] = function()
 		list(frame, 7)
 		label(frame, "    " .. name, 12, "sub")
 		local card = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Theme = { BackgroundColor3 = "panel" } }, frame)
+		card.BackgroundTransparency = background.cardTransparency(self.window)
 		corner(card, 18)
 		pad(card, 14)
 		list(card)
-		local section = setmetatable({ window = self.window, rows = {}, frame = frame, name = string.lower(name) }, Container)
+		local section = setmetatable({ window = self.window, rows = {}, frame = frame, name = string.lower(name), card = card }, Container)
 		function section:_card()
 			return card
 		end
@@ -1644,10 +1765,8 @@ modules["window/tabs"] = function()
 
 	function Window:CreateTab(name, icon)
 		self.order += 1
-		local b = button(self.sidebar, "", 164, "panel")
-		b.Size = UDim2.new(1, 0, 0, 38)
-		b.LayoutOrder = self.order
-		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
+		local b = new("TextButton", { Size = UDim2.new(1, 0, 0, 38), LayoutOrder = self.order, BackgroundTransparency = 1, Theme = { BackgroundColor3 = "hi" } }, self.sidebar)
+		corner(b, 12)
 		local offset = 12
 		local iconScale
 		if icon then
@@ -1690,10 +1809,20 @@ modules["window/tabs"] = function()
 		b.MouseButton1Click:Connect(function()
 			self:SelectTab(tab)
 		end)
+		local function hover(transparency)
+			if self.selected ~= tab then
+				tween(b, { BackgroundTransparency = transparency }, 0.15)
+			end
+		end
+		b.MouseEnter:Connect(function()
+			hover(0.5)
+		end)
+		b.MouseLeave:Connect(function()
+			hover(1)
+		end)
 		if not self.selected then
 			self:SelectTab(tab)
 		else
-			b.BackgroundColor3 = theme.panel
 			title.TextColor3 = theme.sub
 		end
 		return tab
@@ -1734,7 +1863,7 @@ modules["window/tabs"] = function()
 			if other.iconScale then
 				tween(other.iconScale, { Scale = on and 1.12 or 1 })
 			end
-			tween(other.button, { BackgroundColor3 = on and theme.hi or theme.panel })
+			tween(other.button, { BackgroundTransparency = on and 0 or 1 })
 			tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 		end
 		self:_filter()
@@ -2041,9 +2170,12 @@ modules["window/layout"] = function()
 		window.frame = frame
 		window.scale = new("UIScale", { Scale = screen.scale }, frame)
 
-		local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
-		corner(aside, 26)
-		new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, aside)
+		local side = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
+		corner(side, 26)
+		new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, side)
+		window.backdrop = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2 }, frame)
+		corner(window.backdrop, 26)
+		local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), BackgroundTransparency = 1, ZIndex = 3 }, frame)
 		local logo = label(aside, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(18, 17), Size = UDim2.new(1, -24, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 2 })
 		window.sidebar = new("ScrollingFrame", {
 			Position = UDim2.fromOffset(6, 66),
@@ -2056,10 +2188,10 @@ modules["window/layout"] = function()
 		list(window.sidebar, 4)
 		pad(window.sidebar, 4, 2)
 
-		local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true }, frame)
+		local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true, ZIndex = 3 }, frame)
 
-		local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 2 }, frame)
-		window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
+		local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 4 }, frame)
+		window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, frame)
 
 		window.empty = label(window.pages, "No results. Try another name.", 15, "sub", {
 			Position = UDim2.fromOffset(0, 30),
@@ -2067,7 +2199,7 @@ modules["window/layout"] = function()
 			Visible = false,
 			ZIndex = 2,
 		})
-		new("Frame", { Position = UDim2.fromOffset(183, 0), Size = UDim2.new(0, 1, 1, 0), Theme = { BackgroundColor3 = "line" } }, frame)
+		new("Frame", { Position = UDim2.fromOffset(183, 0), Size = UDim2.new(0, 1, 1, 0), ZIndex = 3, Theme = { BackgroundColor3 = "line" } }, frame)
 
 		local controls = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(68, 34), Theme = { BackgroundColor3 = "hi" } }, header)
 		corner(controls, 12)
@@ -2255,6 +2387,7 @@ modules["window/create"] = function()
 	local buildLayout = import("window/layout")
 	local buildHeader = import("window/header")
 	local bindInput = import("window/input")
+	import("window/background")
 
 	local function keyName(key, default)
 		if typeof(key) == "EnumItem" then
@@ -2281,6 +2414,7 @@ modules["window/create"] = function()
 
 		local window = setmetatable({
 			tabs = {},
+			background = { enabled = false, transparency = 0.4 },
 			order = 0,
 			keybinds = {},
 			defaults = {},
@@ -2295,6 +2429,10 @@ modules["window/create"] = function()
 
 		local frame, header, logo, grip = buildLayout(window, options)
 		buildHeader(window, options, header)
+		window:SetBackgroundTransparency(window.background.transparency)
+		if options.Background then
+			window:SetBackground(options.Background)
+		end
 		bindInput(window, frame, header, logo, grip)
 
 		task.defer(function()

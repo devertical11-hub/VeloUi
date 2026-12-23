@@ -25,9 +25,12 @@ local function buildLayout(window, options)
 	window.frame = frame
 	window.scale = new("UIScale", { Scale = screen.scale }, frame)
 
-	local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
-	corner(aside, 26)
-	new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, aside)
+	local side = new("Frame", { Size = UDim2.new(0, 184, 1, 0), Theme = { BackgroundColor3 = "panel" } }, frame)
+	corner(side, 26)
+	new("Frame", { Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 26, 1, 0), Theme = { BackgroundColor3 = "panel" } }, side)
+	window.backdrop = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2 }, frame)
+	corner(window.backdrop, 26)
+	local aside = new("Frame", { Size = UDim2.new(0, 184, 1, 0), BackgroundTransparency = 1, ZIndex = 3 }, frame)
 	local logo = label(aside, options.Name or "Velo", 28, "text", { Position = UDim2.fromOffset(18, 17), Size = UDim2.new(1, -24, 0, 34), Font = Enum.Font.GothamBold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 2 })
 	window.sidebar = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(6, 66),
@@ -40,10 +43,10 @@ local function buildLayout(window, options)
 	list(window.sidebar, 4)
 	pad(window.sidebar, 4, 2)
 
-	local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true }, frame)
+	local grip = new("Frame", { Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1, Active = true, ZIndex = 3 }, frame)
 
-	local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 2 }, frame)
-	window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true }, frame)
+	local header = new("Frame", { Position = UDim2.fromOffset(200, 16), Size = UDim2.new(1, -216, 0, 34), BackgroundTransparency = 1, ZIndex = 4 }, frame)
+	window.pages = new("Frame", { Position = UDim2.fromOffset(200, 62), Size = UDim2.new(1, -216, 1, -78), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, frame)
 
 	window.empty = label(window.pages, "No results. Try another name.", 15, "sub", {
 		Position = UDim2.fromOffset(0, 30),
@@ -51,7 +54,7 @@ local function buildLayout(window, options)
 		Visible = false,
 		ZIndex = 2,
 	})
-	new("Frame", { Position = UDim2.fromOffset(183, 0), Size = UDim2.new(0, 1, 1, 0), Theme = { BackgroundColor3 = "line" } }, frame)
+	new("Frame", { Position = UDim2.fromOffset(183, 0), Size = UDim2.new(0, 1, 1, 0), ZIndex = 3, Theme = { BackgroundColor3 = "line" } }, frame)
 
 	local controls = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(68, 34), Theme = { BackgroundColor3 = "hi" } }, header)
 	corner(controls, 12)
