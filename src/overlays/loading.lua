@@ -67,9 +67,9 @@ local function loadingScreen(title, subtitle)
 	}, card)
 	local outline = new("UIStroke", { Color = Color3.fromRGB(105, 106, 115), Transparency = 0.65, Thickness = 2 }, logo)
 	local reveal = new("Frame", {
-		Position = logo.Position,
+		Position = UDim2.new(0.1, 0, 0, 25),
 		Size = UDim2.new(0, 0, 0, 112),
-		AnchorPoint = Vector2.new(0.5, 0),
+		AnchorPoint = Vector2.new(0, 0),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		ZIndex = 23,
@@ -121,14 +121,12 @@ local function loadingScreen(title, subtitle)
 	}, track)
 
 	tween(card, { GroupTransparency = 0 }, 0.25)
-	local revealed = 0.1
-	for index, step in ipairs(steps) do
+		for index, step in ipairs(steps) do
 		status.Text = step[2]
 		percent.Text = tostring(step[1]) .. "%"
 		local progress = step[1] / 100
 		tween(fill, { Size = UDim2.new(progress, 0, 1, 0) }, 0.75, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 		tween(reveal, { Size = UDim2.new(0.8 * progress, 0, 0, 112) }, 0.75, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-		revealed = progress
 		task.wait(index == #steps and 0.25 or 0.8)
 	end
 	tween(card, { GroupTransparency = 1 }, 0.2)
