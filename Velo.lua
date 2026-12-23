@@ -1046,7 +1046,7 @@ modules["window/background"] = function()
 				BackgroundTransparency = 1,
 				Image = type(image) == "number" and "rbxassetid://" .. image or image,
 				ImageColor3 = settings.color or Color3.new(1, 1, 1),
-				ScaleType = Enum.ScaleType.Fit,
+				ScaleType = Enum.ScaleType.Crop,
 			}, holder)
 		else
 			drawPattern(holder, settings.color)
