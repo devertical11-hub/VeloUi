@@ -17,6 +17,9 @@ def icons_module():
     background = ROOT / "assets" / "background.webp.b64"
     if background.exists():
         lines.append(f'\t["background"] = "{background.read_text(encoding="ascii").strip()}",')
+    loading = ROOT / "assets" / "loading.webp.b64"
+    if loading.exists():
+        lines.append(f'\t["loading"] = "{loading.read_text(encoding="ascii").strip()}",')
     lines.append("}")
     return "\n".join(lines) + "\n"
 
