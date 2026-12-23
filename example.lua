@@ -8,7 +8,6 @@ local Window = Velo:CreateWindow({
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
 	Background = true,
-	ConfigurationSaving = { Enabled = true, FolderName = "Velo", FileName = "combat" },
 })
 
 Window:CreateTabGroup("Combat")
@@ -167,4 +166,3 @@ Combat:CreateToggle({
 	Flag = "triggerbot_burst",
 })
 
-Window:LoadConfiguration()
