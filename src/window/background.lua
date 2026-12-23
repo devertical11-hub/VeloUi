@@ -73,7 +73,7 @@ local function redraw(window)
 			BackgroundTransparency = 1,
 			Image = type(image) == "number" and "rbxassetid://" .. image or image,
 			ImageColor3 = settings.color or Color3.new(1, 1, 1),
-			ScaleType = Enum.ScaleType.Crop,
+			ScaleType = Enum.ScaleType.Fit,
 		}, holder)
 	else
 		drawPattern(holder, settings.color)
