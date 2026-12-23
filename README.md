@@ -30,6 +30,7 @@ In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 ## Window
 
 - `Name` is the title in the top left.
+- Running the script again closes the UI from the earlier run.
 - `Shift` (either side) hides and shows the window. Change it with `ToggleUIKeybind` or `Window:SetToggleKey(key)`. Both take a key name or an `Enum.KeyCode`.
 - `Ctrl` + `K` focuses the search box. Change the letter with `SearchKeybind`.
 - The minimize button hides the window. The close button unloads the whole UI.

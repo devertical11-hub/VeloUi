@@ -56,7 +56,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 
-	local Velo = { Flags = {}, Version = "1.0.0" }
+	local Velo = { Flags = {}, Version = "1.1.0" }
 
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/assets/"
@@ -146,9 +146,22 @@ modules["util/layout"] = function()
 	return list
 end
 
+modules["core/connections"] = function()
+	local connections = {}
+
+	local function connect(signal, fn)
+		local c = signal:Connect(fn)
+		table.insert(connections, c)
+		return c
+	end
+
+	return { list = connections, connect = connect }
+end
+
 modules["core/screen"] = function()
 	local new = import("util/create")
 	local list = import("util/layout")
+	local connections = import("core/connections")
 
 	local Players = game:GetService("Players")
 
@@ -158,13 +171,26 @@ modules["core/screen"] = function()
 		if screen.gui then
 			return
 		end
+		local parent = gethui and gethui() or Players.LocalPlayer:WaitForChild("PlayerGui")
+		-- A UI left over from an earlier run would draw its notifications over this one.
+		for _, old in ipairs(parent:GetChildren()) do
+			if old.Name == "Velo" and old:IsA("ScreenGui") then
+				old:Destroy()
+			end
+		end
 		screen.gui = new("ScreenGui", {
 			Name = "Velo",
 			ResetOnSpawn = false,
 			IgnoreGuiInset = true,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			DisplayOrder = 100,
-		}, gethui and gethui() or Players.LocalPlayer:WaitForChild("PlayerGui"))
+		}, parent)
+		screen.gui.Destroying:Connect(function()
+			for _, c in ipairs(connections.list) do
+				c:Disconnect()
+			end
+			table.clear(connections.list)
+		end)
 		screen.overlay = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 10 }, screen.gui)
 		screen.toasts = new("Frame", {
 			AnchorPoint = Vector2.new(1, 1),
@@ -257,6 +283,7 @@ modules["components/label"] = function()
 end
 
 modules["components/card"] = function()
+	local screen = import("core/screen")
 	local new = import("util/create")
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
@@ -267,10 +294,10 @@ modules["components/card"] = function()
 	local BELL = "rbxassetid://10709775704"
 	local EDGE = 0.88
 
-	local function card(parent, title, content)
+	-- The height is set from the list contents, because nested AutomaticSize can report a stale size.
+	local function card(parent, title, content, resized)
 		local frame = new("CanvasGroup", {
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.new(1, 0, 0, 48),
 			BackgroundTransparency = 0.3,
 			GroupTransparency = 1,
 			Theme = { BackgroundColor3 = "pop" },
@@ -279,12 +306,21 @@ modules["components/card"] = function()
 		new("UIStroke", { Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, frame)
 		pad(frame, 16, 14)
 		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, frame)
-		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, frame)
-		list(body, 6)
+		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 1, 0), BackgroundTransparency = 1 }, frame)
+		local layout = list(body, 6)
 		label(body, title, 14, "text", { Font = Enum.Font.GothamBold })
 		if content and content ~= "" then
 			label(body, content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
 		end
+		local function fit()
+			local height = math.ceil(layout.AbsoluteContentSize.Y / screen.toastScale.Scale) + 28
+			frame.Size = UDim2.new(frame.Size.X.Scale, frame.Size.X.Offset, 0, height)
+			if resized then
+				resized(height)
+			end
+		end
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+		fit()
 		return frame, body
 	end
 
@@ -360,8 +396,10 @@ modules["overlays/notify"] = function()
 
 	function Velo:Notify(options)
 		screen.ensure()
-		local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, screen.toasts)
-		local card, body = cards.create(holder, options.Title or "Notification", options.Content)
+		local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1 }, screen.toasts)
+		local card, body = cards.create(holder, options.Title or "Notification", options.Content, function(height)
+			holder.Size = UDim2.new(1, 0, 0, height)
+		end)
 		card.Position = UDim2.fromScale(0.3, 0)
 
 		local closed = false
@@ -413,7 +451,7 @@ modules["overlays/dialog"] = function()
 		local card, body = cards.create(shade, title, note)
 		card.AnchorPoint = Vector2.new(0.5, 0.5)
 		card.Position = UDim2.new(0.5, 0, 0.5, 16)
-		card.Size = UDim2.fromOffset(300, 0)
+		card.Size = UDim2.fromOffset(300, card.Size.Y.Offset)
 		new("UIScale", { Scale = screen.toastScale.Scale }, card)
 		tween(shade, { BackgroundTransparency = 0.35 })
 		groupFade(card, true, 0.25, cards.edge)
@@ -1024,18 +1062,6 @@ modules["elements/toggle"] = function()
 		register(window, obj, options)
 		return obj
 	end
-end
-
-modules["core/connections"] = function()
-	local connections = {}
-
-	local function connect(signal, fn)
-		local c = signal:Connect(fn)
-		table.insert(connections, c)
-		return c
-	end
-
-	return { list = connections, connect = connect }
 end
 
 modules["components/draggable"] = function()
@@ -1682,10 +1708,10 @@ modules["window/tabs"] = function()
 			tab.scroll.Parent = canvas
 			tab.stage = canvas
 		end
-		canvas.Position = UDim2.fromOffset(0, 14)
+		canvas.Position = UDim2.fromOffset(0, 28)
 		canvas.GroupTransparency = 1
-		tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
-		task.delay(0.3, function()
+		tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.35, Enum.EasingStyle.Quart)
+		task.delay(0.4, function()
 			if tab.turn == turn and not tab.window.destroyed then
 				tab.scroll.Parent = tab.page
 				tab.stage = nil

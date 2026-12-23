@@ -129,10 +129,10 @@ local function reveal(tab)
 		tab.scroll.Parent = canvas
 		tab.stage = canvas
 	end
-	canvas.Position = UDim2.fromOffset(0, 14)
+	canvas.Position = UDim2.fromOffset(0, 28)
 	canvas.GroupTransparency = 1
-	tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
-	task.delay(0.3, function()
+	tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.35, Enum.EasingStyle.Quart)
+	task.delay(0.4, function()
 		if tab.turn == turn and not tab.window.destroyed then
 			tab.scroll.Parent = tab.page
 			tab.stage = nil

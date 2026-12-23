@@ -14,8 +14,10 @@ local button = buttons.create
 
 function Velo:Notify(options)
 	screen.ensure()
-	local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, screen.toasts)
-	local card, body = cards.create(holder, options.Title or "Notification", options.Content)
+	local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1 }, screen.toasts)
+	local card, body = cards.create(holder, options.Title or "Notification", options.Content, function(height)
+		holder.Size = UDim2.new(1, 0, 0, height)
+	end)
 	card.Position = UDim2.fromScale(0.3, 0)
 
 	local closed = false
