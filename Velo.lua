@@ -256,6 +256,41 @@ modules["components/label"] = function()
 	return label
 end
 
+modules["components/card"] = function()
+	local new = import("util/create")
+	local decorate = import("util/decorate")
+	local list = import("util/layout")
+	local label = import("components/label")
+
+	local corner, pad = decorate.corner, decorate.pad
+
+	local BELL = "rbxassetid://10709775704"
+	local EDGE = 0.88
+
+	local function card(parent, title, content)
+		local frame = new("CanvasGroup", {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 0.3,
+			GroupTransparency = 1,
+			Theme = { BackgroundColor3 = "pop" },
+		}, parent)
+		corner(frame, 14)
+		new("UIStroke", { Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, frame)
+		pad(frame, 16, 14)
+		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, frame)
+		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, frame)
+		list(body, 6)
+		label(body, title, 14, "text", { Font = Enum.Font.GothamBold })
+		if content and content ~= "" then
+			label(body, content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
+		end
+		return frame, body
+	end
+
+	return { create = card, edge = EDGE }
+end
+
 modules["components/button"] = function()
 	local new = import("util/create")
 	local tween = import("util/tween")
@@ -316,36 +351,18 @@ modules["overlays/notify"] = function()
 	local groupFade = import("util/groupFade")
 	local decorate = import("util/decorate")
 	local list = import("util/layout")
-	local label = import("components/label")
+	local cards = import("components/card")
 	local buttons = import("components/button")
 	local run = import("util/run")
 
-	local corner, pad = decorate.corner, decorate.pad
+	local corner = decorate.corner
 	local button = buttons.create
-
-	local BELL = "rbxassetid://10709775704"
 
 	function Velo:Notify(options)
 		screen.ensure()
 		local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, screen.toasts)
-		local card = new("CanvasGroup", {
-			Position = UDim2.fromScale(0.3, 0),
-			GroupTransparency = 1,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 0.3,
-			Theme = { BackgroundColor3 = "pop" },
-		}, holder)
-		corner(card, 14)
-		new("UIStroke", { Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, card)
-		pad(card, 16, 14)
-		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, card)
-		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
-		list(body, 6)
-		label(body, options.Title or "Notification", 14, "text", { Font = Enum.Font.GothamBold })
-		if options.Content and options.Content ~= "" then
-			label(body, options.Content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
-		end
+		local card, body = cards.create(holder, options.Title or "Notification", options.Content)
+		card.Position = UDim2.fromScale(0.3, 0)
 
 		local closed = false
 		local function close()
@@ -378,7 +395,7 @@ modules["overlays/notify"] = function()
 		corner(timer, 1)
 		tween(timer, { Size = UDim2.fromScale(0, 1) }, duration, Enum.EasingStyle.Linear)
 
-		groupFade(card, true, 0.25, 0.88)
+		groupFade(card, true, 0.25, cards.edge)
 		tween(card, { Position = UDim2.fromScale(0, 0) }, 0.35)
 		task.delay(duration, close)
 	end
@@ -389,33 +406,19 @@ modules["overlays/dialog"] = function()
 	local new = import("util/create")
 	local tween = import("util/tween")
 	local groupFade = import("util/groupFade")
-	local decorate = import("util/decorate")
-	local list = import("util/layout")
-	local label = import("components/label")
+	local cards = import("components/card")
 
-	local corner, stroke, pad = decorate.corner, decorate.stroke, decorate.pad
-
-	local function dialog(title, note, height)
+	local function dialog(title, note)
 		local shade = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 20 }, screen.gui)
-		local card = new("CanvasGroup", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.5, 16),
-			Size = UDim2.fromOffset(320, height),
-			GroupTransparency = 1,
-			Theme = { BackgroundColor3 = "pop" },
-		}, shade)
-		new("UIScale", { Scale = screen.scale }, card)
-		corner(card, 18)
-		stroke(card, "edge")
-		card:FindFirstChildOfClass("UIStroke").Transparency = 1
-		pad(card, 20, 18)
-		list(card, 10)
-		label(card, title, 18)
-		label(card, note, 13, "sub", { TextWrapped = true, Size = UDim2.new(1, 0, 0, 34) })
+		local card, body = cards.create(shade, title, note)
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.Position = UDim2.new(0.5, 0, 0.5, 16)
+		card.Size = UDim2.fromOffset(300, 0)
+		new("UIScale", { Scale = screen.toastScale.Scale }, card)
 		tween(shade, { BackgroundTransparency = 0.35 })
-		groupFade(card, true, 0.25)
+		groupFade(card, true, 0.25, cards.edge)
 		tween(card, { Position = UDim2.fromScale(0.5, 0.5) }, 0.3)
-		return card, function()
+		return body, function()
 			tween(shade, { BackgroundTransparency = 1 })
 			groupFade(card, false, 0.2)
 			tween(card, { Position = UDim2.new(0.5, 0, 0.5, 16) })
@@ -438,7 +441,7 @@ modules["overlays/loading"] = function()
 	local corner = decorate.corner
 
 	local function loadingScreen(title, subtitle)
-		local card, close = dialog(title, subtitle, 118)
+		local card, close = dialog(title, subtitle)
 		local track = new("Frame", { Size = UDim2.new(1, 0, 0, 4), Theme = { BackgroundColor3 = "hi" } }, card)
 		corner(track, 2)
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), Theme = { BackgroundColor3 = "accent" } }, track)
@@ -539,9 +542,11 @@ modules["overlays/keySystem"] = function()
 		if settings.SaveKey and table.find(keys, readFile(folder .. "/" .. file)) then
 			return
 		end
-		local card, close = dialog(settings.Title or "Key system", settings.Note or "Enter your key.", 184)
-		local box = textbox(card, "", "Enter key", 280)
-		local submit = button(card, "Submit", 280)
+		local card, close = dialog(settings.Title or "Key system", settings.Note or "Enter your key.")
+		local box = textbox(card, "", "Enter key", 0)
+		box.Size = UDim2.new(1, 0, 0, 28)
+		local submit = button(card, "Submit")
+		submit.Size = UDim2.new(1, 0, 0, 28)
 		local passed = Instance.new("BindableEvent")
 		submit.MouseButton1Click:Connect(function()
 			if table.find(keys, box.Text) then
@@ -567,37 +572,43 @@ end
 
 modules["overlays/discord"] = function()
 	local Velo = import("core/library")
-	local dialog = import("overlays/dialog")
-	local buttons = import("components/button")
 	local storage = import("util/storage")
 
-	local button = buttons.create
 	local readFile, writeFile = storage.read, storage.write
 
+	local function invitePrompt(invite, joined)
+		Velo:Notify({
+			Title = "Join our Discord",
+			Content = "discord.gg/" .. invite,
+			Duration = 15,
+			Actions = {
+				{
+					Name = "Copy link",
+					Callback = function()
+						if setclipboard then
+							setclipboard("https://discord.gg/" .. invite)
+						end
+						if joined then
+							joined()
+						end
+					end,
+				},
+				{ Name = "Not now" },
+			},
+		})
+	end
+
 	function Velo:ShowDiscordPrompt(invite)
-		local card, close = dialog("Join our Discord", "discord.gg/" .. invite, 184)
-		button(card, "Copy invite link", 280).MouseButton1Click:Connect(function()
-			if setclipboard then
-				setclipboard("https://discord.gg/" .. invite)
-			end
-			close()
-		end)
-		button(card, "Not now", 280).MouseButton1Click:Connect(close)
+		invitePrompt(invite)
 	end
 
 	local function joinPrompt(discord, folder)
 		if discord and discord.Enabled then
 			local file = "discord_" .. discord.Invite .. ".txt"
 			if not (discord.RememberJoins and readFile(folder .. "/" .. file)) then
-				local card, close = dialog("Join our Discord", "discord.gg/" .. discord.Invite, 184)
-				button(card, "Copy invite link", 280).MouseButton1Click:Connect(function()
-					if setclipboard then
-						setclipboard("https://discord.gg/" .. discord.Invite)
-					end
+				invitePrompt(discord.Invite, function()
 					writeFile(folder, file, "joined")
-					close()
 				end)
-				button(card, "Not now", 280).MouseButton1Click:Connect(close)
 			end
 		end
 	end
@@ -1612,6 +1623,7 @@ modules["window/tabs"] = function()
 		b.LayoutOrder = self.order
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
 		local offset = 12
+		local iconScale
 		if icon then
 			local image = new("ImageLabel", {
 				Position = UDim2.fromOffset(10, 10),
@@ -1620,6 +1632,7 @@ modules["window/tabs"] = function()
 				Image = iconImage(icon),
 				Theme = { ImageColor3 = "text" },
 			}, b)
+			iconScale = new("UIScale", {}, image)
 			offset = 38
 		end
 		local title = label(b, name, 15, "text", { Position = UDim2.fromOffset(offset, 9), Size = UDim2.new(1, -offset, 0, 20) })
@@ -1646,7 +1659,7 @@ modules["window/tabs"] = function()
 			pad(columns[i], 0, 6)
 		end
 
-		local tab = setmetatable({ window = self, page = page, columns = columns, sections = {}, count = 0, button = b, title = title }, Tab)
+		local tab = setmetatable({ window = self, page = page, scroll = scroll, columns = columns, sections = {}, count = 0, button = b, title = title, iconScale = iconScale }, Tab)
 		table.insert(self.tabs, tab)
 		b.MouseButton1Click:Connect(function()
 			self:SelectTab(tab)
@@ -1660,8 +1673,30 @@ modules["window/tabs"] = function()
 		return tab
 	end
 
+	local function reveal(tab)
+		tab.turn = (tab.turn or 0) + 1
+		local turn = tab.turn
+		local canvas = tab.stage
+		if not canvas then
+			canvas = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tab.page)
+			tab.scroll.Parent = canvas
+			tab.stage = canvas
+		end
+		canvas.Position = UDim2.fromOffset(0, 14)
+		canvas.GroupTransparency = 1
+		tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
+		task.delay(0.3, function()
+			if tab.turn == turn and not tab.window.destroyed then
+				tab.scroll.Parent = tab.page
+				tab.stage = nil
+				canvas:Destroy()
+			end
+		end)
+	end
+
 	function Window:SelectTab(tab)
 		closePopup()
+		local switched = self.selected ~= nil and self.selected ~= tab
 		self.selected = tab
 		for _, other in ipairs(self.tabs) do
 			local on = other == tab
@@ -1670,10 +1705,16 @@ modules["window/tabs"] = function()
 			if image then
 				tween(image, { ImageColor3 = on and theme.text or theme.sub })
 			end
+			if other.iconScale then
+				tween(other.iconScale, { Scale = on and 1.12 or 1 })
+			end
 			tween(other.button, { BackgroundColor3 = on and theme.hi or theme.panel })
 			tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 		end
 		self:_filter()
+		if switched then
+			reveal(tab)
+		end
 	end
 end
 

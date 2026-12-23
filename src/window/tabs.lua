@@ -70,6 +70,7 @@ function Window:CreateTab(name, icon)
 	b.LayoutOrder = self.order
 	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
 	local offset = 12
+	local iconScale
 	if icon then
 		local image = new("ImageLabel", {
 			Position = UDim2.fromOffset(10, 10),
@@ -78,6 +79,7 @@ function Window:CreateTab(name, icon)
 			Image = iconImage(icon),
 			Theme = { ImageColor3 = "text" },
 		}, b)
+		iconScale = new("UIScale", {}, image)
 		offset = 38
 	end
 	local title = label(b, name, 15, "text", { Position = UDim2.fromOffset(offset, 9), Size = UDim2.new(1, -offset, 0, 20) })
@@ -104,7 +106,7 @@ function Window:CreateTab(name, icon)
 		pad(columns[i], 0, 6)
 	end
 
-	local tab = setmetatable({ window = self, page = page, columns = columns, sections = {}, count = 0, button = b, title = title }, Tab)
+	local tab = setmetatable({ window = self, page = page, scroll = scroll, columns = columns, sections = {}, count = 0, button = b, title = title, iconScale = iconScale }, Tab)
 	table.insert(self.tabs, tab)
 	b.MouseButton1Click:Connect(function()
 		self:SelectTab(tab)
@@ -118,8 +120,30 @@ function Window:CreateTab(name, icon)
 	return tab
 end
 
+local function reveal(tab)
+	tab.turn = (tab.turn or 0) + 1
+	local turn = tab.turn
+	local canvas = tab.stage
+	if not canvas then
+		canvas = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tab.page)
+		tab.scroll.Parent = canvas
+		tab.stage = canvas
+	end
+	canvas.Position = UDim2.fromOffset(0, 14)
+	canvas.GroupTransparency = 1
+	tween(canvas, { Position = UDim2.new(), GroupTransparency = 0 }, 0.25)
+	task.delay(0.3, function()
+		if tab.turn == turn and not tab.window.destroyed then
+			tab.scroll.Parent = tab.page
+			tab.stage = nil
+			canvas:Destroy()
+		end
+	end)
+end
+
 function Window:SelectTab(tab)
 	closePopup()
+	local switched = self.selected ~= nil and self.selected ~= tab
 	self.selected = tab
 	for _, other in ipairs(self.tabs) do
 		local on = other == tab
@@ -128,8 +152,14 @@ function Window:SelectTab(tab)
 		if image then
 			tween(image, { ImageColor3 = on and theme.text or theme.sub })
 		end
+		if other.iconScale then
+			tween(other.iconScale, { Scale = on and 1.12 or 1 })
+		end
 		tween(other.button, { BackgroundColor3 = on and theme.hi or theme.panel })
 		tween(other.title, { TextColor3 = on and theme.text or theme.sub })
 	end
 	self:_filter()
+	if switched then
+		reveal(tab)
+	end
 end

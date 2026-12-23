@@ -5,36 +5,18 @@ local tween = import("util/tween")
 local groupFade = import("util/groupFade")
 local decorate = import("util/decorate")
 local list = import("util/layout")
-local label = import("components/label")
+local cards = import("components/card")
 local buttons = import("components/button")
 local run = import("util/run")
 
-local corner, pad = decorate.corner, decorate.pad
+local corner = decorate.corner
 local button = buttons.create
-
-local BELL = "rbxassetid://10709775704"
 
 function Velo:Notify(options)
 	screen.ensure()
 	local holder = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, screen.toasts)
-	local card = new("CanvasGroup", {
-		Position = UDim2.fromScale(0.3, 0),
-		GroupTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.3,
-		Theme = { BackgroundColor3 = "pop" },
-	}, holder)
-	corner(card, 14)
-	new("UIStroke", { Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Theme = { Color = "text" } }, card)
-	pad(card, 16, 14)
-	new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, card)
-	local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, card)
-	list(body, 6)
-	label(body, options.Title or "Notification", 14, "text", { Font = Enum.Font.GothamBold })
-	if options.Content and options.Content ~= "" then
-		label(body, options.Content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
-	end
+	local card, body = cards.create(holder, options.Title or "Notification", options.Content)
+	card.Position = UDim2.fromScale(0.3, 0)
 
 	local closed = false
 	local function close()
@@ -67,7 +49,7 @@ function Velo:Notify(options)
 	corner(timer, 1)
 	tween(timer, { Size = UDim2.fromScale(0, 1) }, duration, Enum.EasingStyle.Linear)
 
-	groupFade(card, true, 0.25, 0.88)
+	groupFade(card, true, 0.25, cards.edge)
 	tween(card, { Position = UDim2.fromScale(0, 0) }, 0.35)
 	task.delay(duration, close)
 end

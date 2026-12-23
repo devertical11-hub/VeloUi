@@ -23,9 +23,11 @@ local function keySystem(settings, folder)
 	if settings.SaveKey and table.find(keys, readFile(folder .. "/" .. file)) then
 		return
 	end
-	local card, close = dialog(settings.Title or "Key system", settings.Note or "Enter your key.", 184)
-	local box = textbox(card, "", "Enter key", 280)
-	local submit = button(card, "Submit", 280)
+	local card, close = dialog(settings.Title or "Key system", settings.Note or "Enter your key.")
+	local box = textbox(card, "", "Enter key", 0)
+	box.Size = UDim2.new(1, 0, 0, 28)
+	local submit = button(card, "Submit")
+	submit.Size = UDim2.new(1, 0, 0, 28)
 	local passed = Instance.new("BindableEvent")
 	submit.MouseButton1Click:Connect(function()
 		if table.find(keys, box.Text) then

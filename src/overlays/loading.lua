@@ -7,7 +7,7 @@ local decorate = import("util/decorate")
 local corner = decorate.corner
 
 local function loadingScreen(title, subtitle)
-	local card, close = dialog(title, subtitle, 118)
+	local card, close = dialog(title, subtitle)
 	local track = new("Frame", { Size = UDim2.new(1, 0, 0, 4), Theme = { BackgroundColor3 = "hi" } }, card)
 	corner(track, 2)
 	local fill = new("Frame", { Size = UDim2.fromScale(0, 1), Theme = { BackgroundColor3 = "accent" } }, track)
