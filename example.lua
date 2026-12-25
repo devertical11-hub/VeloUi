@@ -30,29 +30,7 @@ local function keyOptions(container, prefix)
 	})
 end
 
-local targetParts = {
-	"Head",
-	"HumanoidRootPart",
-	"Torso",
-	"UpperTorso",
-	"LowerTorso",
-	"Left Arm",
-	"Right Arm",
-	"Left Leg",
-	"Right Leg",
-	"LeftUpperArm",
-	"LeftLowerArm",
-	"LeftHand",
-	"RightUpperArm",
-	"RightLowerArm",
-	"RightHand",
-	"LeftUpperLeg",
-	"LeftLowerLeg",
-	"LeftFoot",
-	"RightUpperLeg",
-	"RightLowerLeg",
-	"RightFoot",
-}
+local targetParts = { "Head", "Torso" }
 
 local function addTargetPart(tab, flag)
 	tab:CreateDropdown({
@@ -165,12 +143,6 @@ AimbotTab:CreateSlider({
 	Suffix = "ms",
 	CurrentValue = 0,
 	Flag = "triggerbot_delay",
-})
-AimbotTab:CreateToggle({
-	Name = "Burst",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "triggerbot_burst",
 })
 
 Window:CreateTabGroup("Visuals")
