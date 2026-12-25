@@ -8,6 +8,7 @@ local function scroller(parent, height)
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		Theme = { ScrollBarImageColor3 = "edge" },
 	}, parent)
 end
