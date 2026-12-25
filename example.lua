@@ -135,7 +135,7 @@ AimbotTab:CreateToggle({
 	Flag = "triggerbot_team",
 })
 
-AimbotTab:CreateSection("Trigger Settings", "Right")
+AimbotTab:CreateSection("Trigger Settings", "Left")
 addTargetPart(AimbotTab, "triggerbot_target_part")
 AimbotTab:CreateSlider({
 	Name = "Delay",
