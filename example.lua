@@ -28,54 +28,39 @@ local function keyOptions(container, prefix)
 		CurrentOption = "Hold",
 		Flag = prefix .. "_mode",
 	})
-endl Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
-Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
+end
 
-local Window = Velo:CreateWindow({
-	Name = "Velo",
-	LoadingTitle = "Velo",
-	LoadingSubtitle = "Loading interface",
-	ToggleUIKeybind = "Shift",
-	SearchKeybind = "K",
-	Background = true,
-	ConfigurationSaving = {
-		Enabled = true,
-		FolderName = "Velo",
-		FileName = "config",
-	},
-	Profiles = { "default", "profile 2" },
-})
+local targetParts = {
+	"Head",
+	"HumanoidRootPart",
+	"Torso",
+	"UpperTorso",
+	"LowerTorso",
+	"Left Arm",
+	"Right Arm",
+	"Left Leg",
+	"Right Leg",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"LeftHand",
+	"RightUpperArm",
+	"RightLowerArm",
+	"RightHand",
+	"LeftUpperLeg",
+	"LeftLowerLeg",
+	"LeftFoot",
+	"RightUpperLeg",
+	"RightLowerLeg",
+	"RightFoot",
+}
 
-local function keyOptions(container, prefix, includeChecks, includeFovColor)
-	container:CreateKeybind({
-		Name = "Keybind",
-		CurrentKeybind = "None",
-		Flag = prefix .. "_key",
+local function addTargetPart(tab, flag)
+	tab:CreateDropdown({
+		Name = "Target Part",
+		Options = targetParts,
+		CurrentOption = "Head",
+		Flag = flag,
 	})
-	container:CreateDropdown({
-		Name = "Mode",
-		Options = { "Hold", "Toggle", "Always" },
-		CurrentOption = "Hold",
-		Flag = prefix .. "_mode",
-	})
-	if includeChecks then
-		container:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = prefix .. "_visibility" })
-		container:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = prefix .. "_team" })
-	end
-	container:CreateSlider({
-		Name = "FOV Radius",
-		Range = { 0, 360 },
-		Suffix = "°",
-		CurrentValue = 128,
-		Flag = prefix .. "_fov",
-	})
-	if includeFovColor then
-		container:CreateColorPicker({
-			Name = "FOV Color",
-			Color = Color3.fromRGB(255, 255, 255),
-			Flag = prefix .. "_fov_color",
-		})
-	end
 end
 
 Window:CreateTabGroup("Aimbot")
@@ -95,12 +80,21 @@ AimbotTab:CreateToggle({
 	CurrentValue = false,
 	Flag = "aimbot_team",
 })
-AimbotTab:CreateDropdown({
-	Name = "Target Part",
-	Options = { "Head", "HumanoidRootPart", "Torso", "UpperTorso", "LowerTorso", "Left Arm", "Right Arm", "Left Leg", "Right Leg", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" },
-	CurrentOption = "Head",
-	Flag = "aimbot_target_part",
+AimbotTab:CreateSlider({
+	Name = "FOV Radius",
+	Range = { 0, 360 },
+	Suffix = "°",
+	CurrentValue = 128,
+	Flag = "aimbot_fov",
 })
+AimbotTab:CreateColorPicker({
+	Name = "FOV Color",
+	Color = Color3.fromRGB(255, 255, 255),
+	Flag = "aimbot_fov_color",
+})
+
+AimbotTab:CreateSection("Targeting", "Right")
+addTargetPart(AimbotTab, "aimbot_target_part")
 AimbotTab:CreateSlider({
 	Name = "Smoothness",
 	Range = { 0, 100 },
@@ -109,7 +103,7 @@ AimbotTab:CreateSlider({
 	Flag = "aimbot_smoothness",
 })
 
-AimbotTab:CreateSection("Silent Aim", "Right")
+AimbotTab:CreateSection("Silent Aim", "Left")
 local SilentAim = AimbotTab:CreateToggle({ Name = "Silent Aim", Flag = "silent_aim_enabled" })
 keyOptions(SilentAim:AddOptions(), "silent_aim")
 AimbotTab:CreateToggle({
@@ -124,12 +118,21 @@ AimbotTab:CreateToggle({
 	CurrentValue = false,
 	Flag = "silent_aim_visibility",
 })
-AimbotTab:CreateDropdown({
-	Name = "Target Part",
-	Options = { "Head", "HumanoidRootPart", "Torso" },
-	CurrentOption = "Head",
-	Flag = "silent_aim_target_part",
+AimbotTab:CreateSlider({
+	Name = "FOV Radius",
+	Range = { 0, 360 },
+	Suffix = "°",
+	CurrentValue = 128,
+	Flag = "silent_aim_fov",
 })
+AimbotTab:CreateColorPicker({
+	Name = "FOV Color",
+	Color = Color3.fromRGB(255, 255, 255),
+	Flag = "silent_aim_fov_color",
+})
+
+AimbotTab:CreateSection("Silent Targeting", "Right")
+addTargetPart(AimbotTab, "silent_aim_target_part")
 AimbotTab:CreateSlider({
 	Name = "Hit Chance",
 	Range = { 0, 100 },
@@ -140,30 +143,16 @@ AimbotTab:CreateSlider({
 
 AimbotTab:CreateSection("Triggerbot", "Left")
 local Triggerbot = AimbotTab:CreateToggle({ Name = "Triggerbot", Flag = "triggerbot_enabled" })
-local TriggerOptions = Triggerbot:AddOptions()
-TriggerOptions:CreateKeybind({
-	Name = "Keybind",
-	CurrentKeybind = "None",
-	Flag = "triggerbot_key",
-})
-TriggerOptions:CreateDropdown({
-	Name = "Mode",
-	Options = { "Hold", "Toggle", "Always" },
-	CurrentOption = "Hold",
-	Flag = "triggerbot_mode",
-})
-TriggerOptions:CreateDropdown({
-	Name = "Target Part",
-	Options = { "Head", "HumanoidRootPart", "Torso" },
-	CurrentOption = "Head",
-	Flag = "triggerbot_target_part",
-})
+keyOptions(Triggerbot:AddOptions(), "triggerbot")
 AimbotTab:CreateToggle({
 	Name = "Team Check",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Flag = "triggerbot_team",
 })
+
+AimbotTab:CreateSection("Trigger Settings", "Right")
+addTargetPart(AimbotTab, "triggerbot_target_part")
 AimbotTab:CreateSlider({
 	Name = "Delay",
 	Range = { 0, 1000 },
@@ -181,7 +170,7 @@ AimbotTab:CreateToggle({
 Window:CreateTabGroup("Visuals")
 local ESPTab = Window:CreateTab("ESP", "list")
 ESPTab:CreateSection("Player ESP", "Left")
-local ESP = ESPTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
+ESPTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
 ESPTab:CreateToggle({ Name = "Boxes", Style = "Checkbox", Flag = "esp_boxes" })
 ESPTab:CreateToggle({ Name = "Names", Style = "Checkbox", Flag = "esp_names" })
 ESPTab:CreateToggle({ Name = "Distance", Style = "Checkbox", Flag = "esp_distance" })
@@ -238,6 +227,7 @@ ConfigTab:CreateDropdown({
 		Window:LoadConfiguration()
 	end,
 })
+ConfigTab:CreateSection("Configuration", "Right")
 ConfigTab:CreateButton({
 	Name = "Save configuration",
 	Text = "Save",
@@ -263,9 +253,8 @@ ConfigTab:CreateButton({
 	end,
 })
 
-
 local InterfaceTab = Window:CreateTab("Interface", "brush")
-InterfaceTab:CreateSection("Interface", "Right")
+InterfaceTab:CreateSection("Theme", "Left")
 InterfaceTab:CreateDropdown({
 	Name = "Theme",
 	Options = { "Dark", "Light", "Amethyst", "Ocean", "Green", "Amber" },
@@ -274,6 +263,7 @@ InterfaceTab:CreateDropdown({
 		Window:SetTheme(options[1])
 	end,
 })
+InterfaceTab:CreateSection("Background", "Right")
 InterfaceTab:CreateToggle({
 	Name = "Graphic background",
 	CurrentValue = true,
