@@ -3,7 +3,7 @@
 A dark, animated UI library for Roblox.
 
 ```lua
-local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/Velo.lua"))()
+local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
 ```
 
 See [`example.lua`](example.lua) for a full script.
