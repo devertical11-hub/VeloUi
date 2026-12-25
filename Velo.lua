@@ -920,11 +920,13 @@ modules["components/scroller"] = function()
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ScrollBarThickness = 0,
+			ScrollBarImageTransparency = 1,
 			Theme = { ScrollBarImageColor3 = "edge" },
 		}, parent)
 	end
 
 	return scroller
+
 end
 
 modules["elements/container"] = function()
@@ -1561,6 +1563,7 @@ modules["elements/dropdown"] = function()
 					BackgroundTransparency = 1,
 					CanvasSize = UDim2.fromOffset(0, #choices * 32 + 10),
 					ScrollBarThickness = 0,
+			ScrollBarImageTransparency = 1,
 				}, frame)
 				pad(scroll, 5, 5)
 				list(scroll, 2)
@@ -1597,6 +1600,7 @@ modules["elements/dropdown"] = function()
 		register(window, obj, options)
 		return obj
 	end
+
 end
 
 modules["elements/keybind"] = function()
@@ -1912,6 +1916,7 @@ modules["window/tabs"] = function()
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ScrollBarThickness = 0,
+			ScrollBarImageTransparency = 1,
 			Theme = { ScrollBarImageColor3 = "edge" },
 		}, page)
 		local columns = {}
@@ -1993,6 +1998,7 @@ modules["window/tabs"] = function()
 			reveal(tab)
 		end
 	end
+
 end
 
 modules["window/search"] = function()
@@ -2306,6 +2312,7 @@ modules["window/layout"] = function()
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 0,
+			ScrollBarImageTransparency = 1,
 		}, aside)
 		list(window.sidebar, 4)
 		pad(window.sidebar, 4, 2)
@@ -2357,6 +2364,7 @@ modules["window/layout"] = function()
 	end
 
 	return buildLayout
+
 end
 
 modules["window/header"] = function()
