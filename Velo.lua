@@ -443,34 +443,74 @@ modules["overlays/notify"] = function()
 	end
 end
 
-modules["overlays/dialog"] = function()
-	local screen = import("core/screen")
-	local new = import("util/create")
-	local tween = import("util/tween")
-	local groupFade = import("util/groupFade")
-	local cards = import("components/card")
+modules["assets/base64"] = function()
+	local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
-	local function dialog(title, note)
-		local shade = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 20 }, screen.gui)
-		local card, body = cards.create(shade, title, note)
-		card.AnchorPoint = Vector2.new(0.5, 0.5)
-		card.Position = UDim2.new(0.5, 0, 0.5, 16)
-		card.Size = UDim2.fromOffset(300, card.Size.Y.Offset)
-		new("UIScale", { Scale = screen.toastScale.Scale }, card)
-		tween(shade, { BackgroundTransparency = 0.35 })
-		groupFade(card, true, 0.25, cards.edge)
-		tween(card, { Position = UDim2.fromScale(0.5, 0.5) }, 0.3)
-		return body, function()
-			tween(shade, { BackgroundTransparency = 1 })
-			groupFade(card, false, 0.2)
-			tween(card, { Position = UDim2.new(0.5, 0, 0.5, 16) })
-			task.delay(0.25, function()
-				shade:Destroy()
-			end)
+	local function decode(data)
+		local out, buffer, bits = {}, 0, 0
+		for char in string.gmatch(data, "[%w%+/]") do
+			buffer = buffer * 64 + string.find(B64, char, 1, true) - 1
+			bits += 6
+			if bits >= 8 then
+				bits -= 8
+				table.insert(out, string.char(math.floor(buffer / 2 ^ bits)))
+				buffer %= 2 ^ bits
+			end
 		end
+		return table.concat(out)
 	end
 
-	return dialog
+	return decode
+end
+
+modules["assets/cache"] = function()
+	local function customAsset(name, getContent)
+		if not (getcustomasset and writefile and isfile) then
+			return nil
+		end
+		local ok, result = pcall(function()
+			if isfolder and makefolder then
+				for _, folder in ipairs({ "Velo", "Velo/assets" }) do
+					if not isfolder(folder) then
+						makefolder(folder)
+					end
+				end
+			end
+			local path = "Velo/assets/" .. name
+			if not isfile(path) then
+				writefile(path, getContent())
+			end
+			return getcustomasset(path)
+		end)
+		return ok and result or nil
+	end
+
+	return customAsset
+end
+
+modules["assets/icon"] = function()
+	local Velo = import("core/library")
+	local decode = import("assets/base64")
+	local customAsset = import("assets/cache")
+
+	local function iconImage(icon)
+		if type(icon) == "number" then
+			return "rbxassetid://" .. icon
+		end
+		local data = Velo.Icons[icon]
+		if not data then
+			return icon or ""
+		end
+		if string.sub(data, 1, 3) == "rbx" then
+			return data
+		end
+		local extension = (icon == "background" or icon == "loading") and ".webp" or ".png"
+		return customAsset(icon .. extension, function()
+			return decode(data)
+		end) or ""
+	end
+
+	return iconImage
 end
 
 modules["overlays/loading"] = function()
@@ -611,7 +651,36 @@ modules["overlays/loading"] = function()
 	end
 
 	return loadingScreen
+end
 
+modules["overlays/dialog"] = function()
+	local screen = import("core/screen")
+	local new = import("util/create")
+	local tween = import("util/tween")
+	local groupFade = import("util/groupFade")
+	local cards = import("components/card")
+
+	local function dialog(title, note)
+		local shade = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, ZIndex = 20 }, screen.gui)
+		local card, body = cards.create(shade, title, note)
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.Position = UDim2.new(0.5, 0, 0.5, 16)
+		card.Size = UDim2.fromOffset(300, card.Size.Y.Offset)
+		new("UIScale", { Scale = screen.toastScale.Scale }, card)
+		tween(shade, { BackgroundTransparency = 0.35 })
+		groupFade(card, true, 0.25, cards.edge)
+		tween(card, { Position = UDim2.fromScale(0.5, 0.5) }, 0.3)
+		return body, function()
+			tween(shade, { BackgroundTransparency = 1 })
+			groupFade(card, false, 0.2)
+			tween(card, { Position = UDim2.new(0.5, 0, 0.5, 16) })
+			task.delay(0.25, function()
+				shade:Destroy()
+			end)
+		end
+	end
+
+	return dialog
 end
 
 modules["components/textbox"] = function()
@@ -1093,78 +1162,6 @@ modules["window/background"] = function()
 	end
 
 	return { cardTransparency = cardTransparency }
-
-end
-
-modules["assets/base64"] = function()
-	local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-
-	local function decode(data)
-		local out, buffer, bits = {}, 0, 0
-		for char in string.gmatch(data, "[%w%+/]") do
-			buffer = buffer * 64 + string.find(B64, char, 1, true) - 1
-			bits += 6
-			if bits >= 8 then
-				bits -= 8
-				table.insert(out, string.char(math.floor(buffer / 2 ^ bits)))
-				buffer %= 2 ^ bits
-			end
-		end
-		return table.concat(out)
-	end
-
-	return decode
-end
-
-modules["assets/cache"] = function()
-	local function customAsset(name, getContent)
-		if not (getcustomasset and writefile and isfile) then
-			return nil
-		end
-		local ok, result = pcall(function()
-			if isfolder and makefolder then
-				for _, folder in ipairs({ "Velo", "Velo/assets" }) do
-					if not isfolder(folder) then
-						makefolder(folder)
-					end
-				end
-			end
-			local path = "Velo/assets/" .. name
-			if not isfile(path) then
-				writefile(path, getContent())
-			end
-			return getcustomasset(path)
-		end)
-		return ok and result or nil
-	end
-
-	return customAsset
-end
-
-modules["assets/icon"] = function()
-	local Velo = import("core/library")
-	local decode = import("assets/base64")
-	local customAsset = import("assets/cache")
-
-	local function iconImage(icon)
-		if type(icon) == "number" then
-			return "rbxassetid://" .. icon
-		end
-		local data = Velo.Icons[icon]
-		if not data then
-			return icon or ""
-		end
-		if string.sub(data, 1, 3) == "rbx" then
-			return data
-		end
-		local extension = (icon == "background" or icon == "loading") and ".webp" or ".png"
-		return customAsset(icon .. extension, function()
-			return decode(data)
-		end) or ""
-	end
-
-	return iconImage
-
 end
 
 modules["elements/button"] = function()
@@ -2539,7 +2536,7 @@ modules["window/create"] = function()
 
 		local window = setmetatable({
 			tabs = {},
-			background = { enabled = false, transparency = 0.4 },
+			background = { enabled = true, transparency = 0.4 },
 			order = 0,
 			keybinds = {},
 			defaults = {},
@@ -2555,8 +2552,10 @@ modules["window/create"] = function()
 		local frame, header, logo, grip = buildLayout(window, options)
 		buildHeader(window, options, header)
 		window:SetBackgroundTransparency(window.background.transparency)
-		if options.Background then
+		if options.Background ~= nil then
 			window:SetBackground(options.Background)
+		else
+			window:SetBackground(true)
 		end
 		bindInput(window, frame, header, logo, grip)
 

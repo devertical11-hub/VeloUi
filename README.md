@@ -38,7 +38,7 @@ In Studio, put `Velo.lua` in a ModuleScript and `require` it from a LocalScript.
 
 ## Background
 
-`Background = true` draws the bundled graphic background image behind the window. A table configures it:
+It's on by default: the bundled graphic image shows behind the window without setting anything. Pass `Background = false` to turn it off, or a table to configure it:
 
 ```lua
 Background = {

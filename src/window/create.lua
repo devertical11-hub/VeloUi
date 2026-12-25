@@ -35,7 +35,7 @@ function Velo:CreateWindow(options)
 
 	local window = setmetatable({
 		tabs = {},
-		background = { enabled = false, transparency = 0.4 },
+		background = { enabled = true, transparency = 0.4 },
 		order = 0,
 		keybinds = {},
 		defaults = {},
@@ -51,8 +51,10 @@ function Velo:CreateWindow(options)
 	local frame, header, logo, grip = buildLayout(window, options)
 	buildHeader(window, options, header)
 	window:SetBackgroundTransparency(window.background.transparency)
-	if options.Background then
+	if options.Background ~= nil then
 		window:SetBackground(options.Background)
+	else
+		window:SetBackground(true)
 	end
 	bindInput(window, frame, header, logo, grip)
 
