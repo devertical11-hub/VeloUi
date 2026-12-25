@@ -160,11 +160,6 @@ ESPTab:CreateSlider({ Name = "Text Size", Range = { 10, 24 }, Suffix = "px", Cur
 ESPTab:CreateColorPicker({ Name = "ESP Color", Color = Color3.fromRGB(255, 255, 255), Flag = "esp_color" })
 ESPTab:CreateColorPicker({ Name = "Visible Color", Color = Color3.fromRGB(80, 255, 120), Flag = "esp_visible_color" })
 ESPTab:CreateColorPicker({ Name = "Hidden Color", Color = Color3.fromRGB(255, 80, 80), Flag = "esp_hidden_color" })
-ESPTab:CreateSection("Object ESP", "Left")
-ESPTab:CreateToggle({ Name = "Dropped Items", Flag = "esp_items" })
-ESPTab:CreateToggle({ Name = "Objectives", Flag = "esp_objectives" })
-ESPTab:CreateToggle({ Name = "NPCs", Flag = "esp_npcs" })
-
 local ChamsTab = Window:CreateTab("Chams", "brush")
 ChamsTab:CreateSection("Chams", "Left")
 ChamsTab:CreateToggle({ Name = "Chams", Flag = "chams_enabled" })
