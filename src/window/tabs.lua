@@ -90,6 +90,7 @@ function Window:CreateTab(name, icon)
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		Theme = { ScrollBarImageColor3 = "edge" },
 	}, page)
 	local columns = {}
