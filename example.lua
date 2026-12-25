@@ -160,19 +160,41 @@ ESPTab:CreateSlider({ Name = "Text Size", Range = { 10, 24 }, Suffix = "px", Cur
 ESPTab:CreateColorPicker({ Name = "ESP Color", Color = Color3.fromRGB(255, 255, 255), Flag = "esp_color" })
 ESPTab:CreateColorPicker({ Name = "Visible Color", Color = Color3.fromRGB(80, 255, 120), Flag = "esp_visible_color" })
 ESPTab:CreateColorPicker({ Name = "Hidden Color", Color = Color3.fromRGB(255, 80, 80), Flag = "esp_hidden_color" })
-local ChamsTab = Window:CreateTab("Chams", "brush")
-ChamsTab:CreateSection("Chams", "Left")
-ChamsTab:CreateToggle({ Name = "Chams", Flag = "chams_enabled" })
-ChamsTab:CreateToggle({ Name = "Fill", Style = "Checkbox", Flag = "chams_fill" })
-ChamsTab:CreateToggle({ Name = "Outline", Style = "Checkbox", Flag = "chams_outline" })
-ChamsTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", Flag = "chams_team" })
-ChamsTab:CreateSection("Chams Appearance", "Right")
-ChamsTab:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "chams_distance" })
-ChamsTab:CreateSlider({ Name = "Fill Transparency", Range = { 0, 100 }, Suffix = "%", CurrentValue = 35, Flag = "chams_transparency" })
-ChamsTab:CreateColorPicker({ Name = "Fill Color", Color = Color3.fromRGB(255, 80, 80), Flag = "chams_fill_color" })
-ChamsTab:CreateColorPicker({ Name = "Outline Color", Color = Color3.fromRGB(255, 255, 255), Flag = "chams_outline_color" })
-ChamsTab:CreateColorPicker({ Name = "Visible Color", Color = Color3.fromRGB(80, 255, 120), Flag = "chams_visible_color" })
-ChamsTab:CreateColorPicker({ Name = "Hidden Color", Color = Color3.fromRGB(255, 80, 80), Flag = "chams_hidden_color" })
+local VisualsTab = Window:CreateTab("Visuals", "brush")
+VisualsTab:CreateSection("Cosmetic Changer", "Left")
+VisualsTab:CreateToggle({ Name = "Cosmetic Changer", Flag = "cosmetic_enabled" })
+VisualsTab:CreateDropdown({
+	Name = "Category",
+	Options = { "Weapons", "Character", "Accessories", "Emotes" },
+	CurrentOption = "Weapons",
+	Flag = "cosmetic_category",
+})
+VisualsTab:CreateDropdown({
+	Name = "Preset",
+	Options = { "Default", "Crimson", "Arctic", "Neon", "Gold" },
+	CurrentOption = "Default",
+	Flag = "cosmetic_preset",
+})
+VisualsTab:CreateColorPicker({
+	Name = "Custom Color",
+	Color = Color3.fromRGB(255, 255, 255),
+	Flag = "cosmetic_color",
+})
+VisualsTab:CreateToggle({ Name = "Preview", Style = "Checkbox", CurrentValue = true, Flag = "cosmetic_preview" })
+VisualsTab:CreateButton({
+	Name = "Apply cosmetics",
+	Text = "Apply",
+	Callback = function()
+		Velo:Notify({ Title = "Cosmetic settings selected" })
+	end,
+})
+VisualsTab:CreateButton({
+	Name = "Reset cosmetics",
+	Text = "Reset",
+	Callback = function()
+		Velo:Notify({ Title = "Cosmetic settings reset" })
+	end,
+})
 
 local WorldTab = Window:CreateTab("World", "sliders")
 WorldTab:CreateSection("Environment", "Left")
