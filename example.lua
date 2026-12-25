@@ -92,6 +92,9 @@ AimbotTab:CreateColorPicker({
 	Color = Color3.fromRGB(255, 255, 255),
 	Flag = "aimbot_fov_color",
 })
+AimbotTab:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_show_fov" })
+AimbotTab:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_fov_filled" })
+AimbotTab:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "aimbot_fov_thickness" })
 
 AimbotTab:CreateSection("Targeting", "Right")
 addTargetPart(AimbotTab, "aimbot_target_part")
@@ -130,6 +133,9 @@ AimbotTab:CreateColorPicker({
 	Color = Color3.fromRGB(255, 255, 255),
 	Flag = "silent_aim_fov_color",
 })
+AimbotTab:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_show_fov" })
+AimbotTab:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_fov_filled" })
+AimbotTab:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "silent_aim_fov_thickness" })
 
 AimbotTab:CreateSection("Silent Targeting", "Right")
 addTargetPart(AimbotTab, "silent_aim_target_part")
