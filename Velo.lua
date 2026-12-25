@@ -63,7 +63,7 @@ modules["core/library"] = function()
 	local Velo = { Flags = {}, Version = "1.2.0" }
 
 	Velo.Themes = themes
-	Velo.AssetsURL = "https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/assets/"
+	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
 	Velo.Icons = icons
 
 	return Velo
