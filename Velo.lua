@@ -919,7 +919,7 @@ modules["components/scroller"] = function()
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
-			ScrollBarThickness = 3,
+			ScrollBarThickness = 0,
 			Theme = { ScrollBarImageColor3 = "edge" },
 		}, parent)
 	end
@@ -1560,7 +1560,7 @@ modules["elements/dropdown"] = function()
 					Size = UDim2.new(1, 0, 0, height),
 					BackgroundTransparency = 1,
 					CanvasSize = UDim2.fromOffset(0, #choices * 32 + 10),
-					ScrollBarThickness = 2,
+					ScrollBarThickness = 0,
 				}, frame)
 				pad(scroll, 5, 5)
 				list(scroll, 2)
@@ -1911,7 +1911,7 @@ modules["window/tabs"] = function()
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
-			ScrollBarThickness = 3,
+			ScrollBarThickness = 0,
 			Theme = { ScrollBarImageColor3 = "edge" },
 		}, page)
 		local columns = {}

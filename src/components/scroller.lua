@@ -7,7 +7,7 @@ local function scroller(parent, height)
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollBarThickness = 3,
+		ScrollBarThickness = 0,
 		Theme = { ScrollBarImageColor3 = "edge" },
 	}, parent)
 end

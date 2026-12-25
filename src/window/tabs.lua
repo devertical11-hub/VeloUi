@@ -89,7 +89,7 @@ function Window:CreateTab(name, icon)
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollBarThickness = 3,
+		ScrollBarThickness = 0,
 		Theme = { ScrollBarImageColor3 = "edge" },
 	}, page)
 	local columns = {}

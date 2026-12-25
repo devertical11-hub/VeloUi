@@ -55,7 +55,7 @@ function Container:CreateDropdown(options)
 				Size = UDim2.new(1, 0, 0, height),
 				BackgroundTransparency = 1,
 				CanvasSize = UDim2.fromOffset(0, #choices * 32 + 10),
-				ScrollBarThickness = 2,
+				ScrollBarThickness = 0,
 			}, frame)
 			pad(scroll, 5, 5)
 			list(scroll, 2)
