@@ -1,5 +1,5 @@
-local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/Velo.lua"))()
-Velo.AssetsURL = "https://raw.githubusercontent.com/devertical11-hub/VeloUi/main/assets/"
+local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
+Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
 
 local Window = Velo:CreateWindow({
 	Name = "Velo",
