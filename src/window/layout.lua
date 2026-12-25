@@ -39,6 +39,7 @@ local function buildLayout(window, options)
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 	}, aside)
 	list(window.sidebar, 4)
 	pad(window.sidebar, 4, 2)
