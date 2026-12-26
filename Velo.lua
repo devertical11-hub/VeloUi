@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.15" }
+	local Velo = { Flags = {}, Version = "1.2.16" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1550,7 +1550,7 @@ modules["elements/slider"] = function()
 	
 	function Container:CreateSlider(options)
 		local window = self.window
-		local row, right, left, text = self:_row(options.Name, 28)
+		local row, right, left, text = self:_row(options.Name)
 		local obj = element(self, options, row, left, text)
 		local min, max = options.Range[1], options.Range[2]
 		local step = options.Increment or 1
@@ -1858,7 +1858,7 @@ modules["elements/colorPicker"] = function()
 	
 	function Container:CreateColorPicker(options)
 		local window = self.window
-		local row, right, left, text = self:_row(options.Name, 28)
+		local row, right, left, text = self:_row(options.Name)
 		local obj = element(self, options, row, left, text)
 		local swatch = new("TextButton", { Size = UDim2.fromOffset(22, 22), BackgroundColor3 = options.Color or Color3.new(1, 1, 1) }, right)
 		corner(swatch, 7)
