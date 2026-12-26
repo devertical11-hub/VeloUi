@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 
-	local Velo = { Flags = {}, Version = "1.2.2" }
+	local Velo = { Flags = {}, Version = "1.2.3" }
 
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -2300,7 +2300,16 @@ modules["window/layout"] = function()
 			Theme = { BackgroundColor3 = "base" },
 		}, screen.gui)
 		corner(frame, 26)
-		stroke(frame)
+	local shadowOk, shadow = pcall(Instance.new, "UIShadow")
+	if shadowOk then
+		shadow.Color = Color3.new(0, 0, 0)
+		shadow.Transparency = 0.62
+		shadow.BlurRadius = UDim.new(0, 16)
+		shadow.Spread = UDim2.fromOffset(2, 2)
+		shadow.Offset = UDim2.fromOffset(0, 0)
+		shadow.Parent = frame
+	end
+	stroke(frame)
 		window.frame = frame
 		window.scale = new("UIScale", { Scale = screen.scale }, frame)
 
