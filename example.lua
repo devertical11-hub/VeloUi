@@ -93,7 +93,7 @@ Overview:CreateButton({
 Overview:CreateSection("Test guide", "Right")
 Overview:CreateParagraph({
 	Title = "What to try",
-	Content = "Use the Controls tab to test toggles, sliders, text input, keybinds, colors, and both dropdown modes. Open Popup Test, then try its dropdown and color picker without closing the parent popup.",
+	Content = "Controls: try each widget. Popup Test: open •••, then try Dropdown and Color.",
 })
 
 Window:CreateTabGroup("Widgets")
@@ -184,7 +184,7 @@ Controls:CreateButton({
 
 Window:CreateTabGroup("Popups")
 local PopupTest = Window:CreateTab("Popup Test", "drop")
-PopupTest:CreateSection("Nested popup test", "Left")
+PopupTest:CreateSection("Popup controls", "Left")
 local popupToggle = PopupTest:CreateToggle({
 	Name = "Open options",
 	Callback = function(value)
@@ -193,7 +193,7 @@ local popupToggle = PopupTest:CreateToggle({
 })
 local popupOptions = popupToggle:AddOptions()
 popupOptions:CreateDropdown({
-	Name = "Dropdown inside popup",
+	Name = "Dropdown",
 	Options = { "One", "Two", "Three" },
 	CurrentOption = "One",
 	Callback = function(option)
@@ -201,14 +201,14 @@ popupOptions:CreateDropdown({
 	end,
 })
 popupOptions:CreateColorPicker({
-	Name = "Color picker inside popup",
+	Name = "Color",
 	Color = Color3.fromRGB(255, 105, 180),
 	Callback = function(color)
 		update("Popup color", color)
 	end,
 })
 popupOptions:CreateToggle({
-	Name = "Checkbox inside popup",
+	Name = "Checkbox",
 	Style = "Checkbox",
 	CurrentValue = false,
 	Callback = function(value)
@@ -216,7 +216,7 @@ popupOptions:CreateToggle({
 	end,
 })
 popupOptions:CreateSlider({
-	Name = "Slider inside popup",
+	Name = "Slider",
 	Range = { 0, 10 },
 	CurrentValue = 5,
 	Callback = function(value)
@@ -224,8 +224,8 @@ popupOptions:CreateSlider({
 	end,
 })
 PopupTest:CreateParagraph({
-	Title = "Nested controls",
-	Content = "Open the options with the ••• button. Test the dropdown and color picker inside it; the parent popup should stay open.",
+	Title = "Quick test",
+	Content = "Open •••. Test Dropdown and Color.",
 })
 
 
