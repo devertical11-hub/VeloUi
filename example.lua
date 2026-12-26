@@ -127,7 +127,6 @@ Controls:CreateDropdown({
 		update("Choice", option[1])
 	end,
 })
-Controls:CreateDivider()
 Controls:CreateSlider({
 	Name = "Slider",
 	Range = { 0, 100 },
@@ -154,7 +153,6 @@ Controls:CreateKeybind({
 		update("Keybind", value)
 	end,
 })
-Controls:CreateDivider()
 Controls:CreateColorPicker({
 	Name = "Color picker",
 	Color = Color3.fromRGB(255, 255, 255),
