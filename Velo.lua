@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.8" }
+	local Velo = { Flags = {}, Version = "1.2.9" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -925,6 +925,21 @@ modules["components/popup"] = function()
 		end
 		if #active == 0 then
 			return
+		end
+	
+		-- A control inside a parent popup may have opened a child during this same
+		-- click. Keep that new child instead of treating the click as outside it.
+		for i = #stack, 1, -1 do
+			local isPrevious = false
+			for _, entry in ipairs(previousStack) do
+				if entry == stack[i] then
+					isPrevious = true
+					break
+				end
+			end
+			if not isPrevious and isInside(stack[i].anchor, x, y) then
+				return
+			end
 		end
 	
 		-- Re-clicking a dropdown trigger closes that popup even when the full-screen
