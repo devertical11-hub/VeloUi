@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.22" }
+	local Velo = { Flags = {}, Version = "1.2.23" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -2022,8 +2022,8 @@ modules["elements/paragraph"] = function()
 					return
 				end
 				local bodyHeight = math.ceil(body.TextBounds.Y)
-				-- Keep 8px below the wrapped body in the paragraph row itself.
-				local height = math.max(44, 38 + bodyHeight)
+				-- Add 8px to the paragraph row after the wrapped body.
+				local height = math.max(44, 38 + bodyHeight) + 8
 				if info then
 					info.height = height
 					if info.match ~= false and not info.hidden then
