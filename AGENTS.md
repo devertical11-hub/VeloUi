@@ -58,11 +58,10 @@ Supported options:
 | `SearchKeybind` | Letter used with Ctrl to focus search; defaults to `K`. |
 | `Scale` | Preferred UI scale. The window also scales down to fit the viewport. |
 | `Background` | `true`, `false`, or a settings table described below. The default is enabled. |
-| `Profiles` | Optional array of profile names. Adds a profile picker to the header. |
-| `ConfigurationSaving` | `{ Enabled, FolderName, FileName }`. Saving is enabled only when `Enabled = true`. |
-| `KeySystem` | Enables the key prompt when truthy. Provide `KeySettings` as well. |
-| `KeySettings` | Key prompt settings described below. |
-| `Discord` | Optional Discord prompt settings described below. |
+| `Profiles` | Incomplete legacy integration. Do not use for new work; build profile UI with elements. |
+| `ConfigurationSaving` | Incomplete legacy integration. Do not use for new work; build config UI with elements and explicit callbacks. |
+| `KeySystem`, `KeySettings` | Incomplete legacy integration. Do not use for new work; build key UI with elements and app-owned validation. |
+| `Discord` | Incomplete legacy integration. Do not use for new work; build Discord UI with elements and app-owned callbacks. |
 
 The window starts visible. Shift toggles visibility by default; Ctrl+K focuses search. `ToggleUIKeybind` and `SearchKeybind` accept key names or `Enum.KeyCode` values. The close button destroys the UI.
 
@@ -135,24 +134,16 @@ local slider = section:CreateSlider({
 
 `element:AddOptions()` returns a nested settings container. Add normal elements to that container. The options are shown from the parent element's `...` button.
 
-## Configuration and profiles
+## Unfinished integrations: build with elements
 
-```lua
-local window = Velo:CreateWindow({
-	Name = "My UI",
-	Profiles = { "default", "testing" },
-	ConfigurationSaving = {
-		Enabled = true,
-		FolderName = "MyApp",
-		FileName = "settings",
-	},
-})
+The built-in config/profile, key-system, and Discord integrations are incomplete. AI agents must not use these window options or helper APIs for new features. Construct the UI with the normal section and element APIs, then implement the requested behavior in explicit application callbacks.
 
--- Create every tab, section, and flagged control first.
-window:LoadConfiguration()
-```
+- **Config UI:** use buttons, dropdowns, inputs, and labels for Save, Load, Reset, and status. Implement serialization and storage explicitly. Do not assume the built-in `ConfigurationSaving` or `Window:LoadConfiguration()` APIs are ready.
+- **Profile UI:** use a dropdown or buttons and keep the selected profile in application-owned state. Implement profile switching and state loading explicitly. Do not rely on the built-in `Profiles` picker.
+- **Key UI:** use `CreateInput` and `CreateButton` for entry and submission. Put validation in the application callback. Do not use `KeySystem`, `KeySettings`, or `Velo:ShowKeyPrompt`.
+- **Discord UI:** use buttons or other elements and implement the requested app flow in callbacks. Do not use the `Discord` window option or `Velo:ShowDiscordPrompt`.
 
-Only flagged controls are serialized. `LoadConfiguration()` should run after all controls have been created; it also enables autosave. `SaveConfiguration()`, `ResetConfiguration()`, and `ResetToDefaultsForProfile()` are available on the window. File persistence requires the environment's `readfile`/`writefile` APIs; without them, configuration is session-only. Selecting a profile saves the current profile and loads the selected profile.
+Do not present a UI-only control as a working save, authentication, profile, or invite feature. Implement its behavior before describing it as functional.
 
 ## Other public methods
 
@@ -160,10 +151,7 @@ Only flagged controls are serialized. `LoadConfiguration()` should run after all
 - `Window:SetVisibility(bool)`, `Window:Minimize()`, `Window:SetToggleKey(key)`, and `Window:Destroy()`.
 - `Velo:Notify({ Title, Content, Duration, Actions })`; each action is `{ Name, Callback }`. Duration defaults to 4 seconds.
 - `Velo:ShowLoading(title, subtitle)` starts the loading screen asynchronously.
-- `Velo:ShowDiscordPrompt(invite)` displays a Discord invite prompt.
-- `Velo:ShowKeyPrompt(settings)` starts a key prompt asynchronously.
-
-`KeySettings` accepts `Key` (string or array of strings), `GrabKeyFromSite`, `FileName`, `SaveKey`, `Title`, and `Note`. If `GrabKeyFromSite` is true, `Key` values are treated as URLs and fetched with `game:HttpGet`. The `Discord` window option accepts `Enabled`, `Invite`, and optional `RememberJoins`.
+- `Velo:ShowDiscordPrompt(invite)` and `Velo:ShowKeyPrompt(settings)` exist but are incomplete legacy APIs; do not use them for new work. Build these flows from normal elements instead.
 
 ## Repository rules for AI agents
 
@@ -185,4 +173,5 @@ python tools/build.py
 ```
 
 The build script embeds local icon assets as Base64 and bundles all modules reachable from `src/init.lua`.
+
 
