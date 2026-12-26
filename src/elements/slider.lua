@@ -11,7 +11,7 @@ local corner = decorate.corner
 
 function Container:CreateSlider(options)
 	local window = self.window
-	local row, right, left, text = self:_row(options.Name)
+	local row, right, left, text = self:_row(options.Name, 28)
 	local obj = element(self, options, row, left, text)
 	local min, max = options.Range[1], options.Range[2]
 	local step = options.Increment or 1
