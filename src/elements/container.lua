@@ -36,6 +36,16 @@ local function updateLines(rows)
 			table.insert(visible, info)
 		end
 	end
+	local lastContent = visible[#visible]
+	if lastContent and lastContent.divider then
+		lastContent = visible[#visible - 1]
+	end
+	local card = rows[1] and rows[1].frame.Parent
+	local padding = card and card:FindFirstChildOfClass("UIPadding")
+	if padding then
+		padding.PaddingBottom = UDim.new(0, lastContent and lastContent.tightBottom and 0 or 14)
+	end
+
 	for i, info in ipairs(visible) do
 		local previous, following = visible[i - 1], visible[i + 1]
 		if info.divider then
