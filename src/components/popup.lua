@@ -81,6 +81,13 @@ local function handleOutsideClick(popup)
 end
 
 local function openPopup(anchor, width, height, build, toRight)
+	for i = #stack, 1, -1 do
+		if stack[i].anchor == anchor then
+			closeFrom(i)
+			return nil
+		end
+	end
+
 	local ownerIndex
 	for i = #stack, 1, -1 do
 		if anchor == stack[i].frame or anchor:IsDescendantOf(stack[i].frame) then
@@ -121,7 +128,7 @@ local function openPopup(anchor, width, height, build, toRight)
 	frame:FindFirstChildOfClass("UIStroke").Transparency = 1
 	new("UIScale", { Scale = screen.scale }, frame)
 	local cleanup = build(frame)
-	local entry = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
+	local entry = { anchor = anchor, frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 	table.insert(stack, entry)
 	catcher.MouseButton1Click:Connect(function()
 		handleOutsideClick(entry)
