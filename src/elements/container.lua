@@ -40,10 +40,16 @@ local function updateLines(rows)
 	if lastContent and lastContent.divider then
 		lastContent = visible[#visible - 1]
 	end
-	local card = rows[1] and rows[1].frame.Parent
-	local padding = card and card:FindFirstChildOfClass("UIPadding")
-	if padding then
-		padding.PaddingBottom = UDim.new(0, lastContent and lastContent.tightBottom and 0 or 14)
+	for _, info in ipairs(rows) do
+		if info.paragraph then
+			local trailing = info == lastContent
+			if info.trailingParagraph ~= trailing then
+				info.trailingParagraph = trailing
+				if info.resize then
+					info.resize(true)
+				end
+			end
+		end
 	end
 
 	for i, info in ipairs(visible) do
