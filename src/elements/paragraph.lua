@@ -1,24 +1,59 @@
 local base = import("elements/container")
 local label = import("components/label")
-local scroller = import("components/scroller")
 
 local Container, element = base.Container, base.element
 
 function Container:CreateParagraph(options)
-	local row, _, left = self:_row(options.Title, 70)
+	local row, right, left = self:_row(options.Title)
 	left:Destroy()
-	local title = label(row, options.Title, 14, "text", { Position = UDim2.fromOffset(0, 8) })
-	local area = scroller(row, 34)
-	area.Position = UDim2.fromOffset(0, 30)
-	local body = label(area, options.Content, 13, "sub", {
+	right:Destroy()
+
+	local title = label(row, options.Title, 14, "text", {
+		Position = UDim2.fromOffset(0, 6),
+		Size = UDim2.new(1, -6, 0, 20),
+	})
+	local body = label(row, options.Content, 13, "sub", {
+		Position = UDim2.fromOffset(0, 24),
 		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
 	})
+
+	local info
+	for _, item in ipairs(self.rows) do
+		if item.frame == row then
+			info = item
+			break
+		end
+	end
+
+	local function fitHeight()
+		task.defer(function()
+			if not row.Parent then
+				return
+			end
+			local height = math.max(44, 28 + math.ceil(body.TextBounds.Y))
+			if info then
+				info.height = height
+				if info.match ~= false and not info.hidden then
+					row.Size = UDim2.new(1, 0, 0, height)
+				end
+			else
+				row.Size = UDim2.new(1, 0, 0, height)
+			end
+		end)
+	end
+
+	body:GetPropertyChangedSignal("TextBounds"):Connect(fitHeight)
+	fitHeight()
+
 	local obj = element(self, { Name = options.Title }, row)
 	function obj:Set(new_)
 		title.Text, body.Text = new_.Title, new_.Content
+		fitHeight()
 	end
 	return obj
 end
+
+return Container
