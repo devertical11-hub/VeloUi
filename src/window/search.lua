@@ -1,4 +1,5 @@
 local Window = import("window/base")
+local elements = import("elements/container")
 local tween = import("util/tween")
 
 function Window:_filter()
@@ -18,7 +19,7 @@ function Window:_filter()
 				any = true
 			end
 			tween(info.frame, { Size = UDim2.new(1, 0, 0, match and info.height or 0) })
-			info.line.Visible = match
+			info.match = match
 			if not match then
 				task.delay(0.22, function()
 					if info.frame.Size.Y.Offset < 1 then
@@ -29,13 +30,7 @@ function Window:_filter()
 		end
 		section.frame.Visible = any or #section.rows == 0
 		found = found or section.frame.Visible
-		local first = true
-		for _, info in ipairs(section.rows) do
-			if info.line.Visible then
-				info.line.Visible = not first
-				first = false
-			end
-		end
+		elements.updateLines(section.rows)
 	end
 	self.empty.Visible = query ~= "" and not found
 end
