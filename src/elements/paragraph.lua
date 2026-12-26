@@ -29,6 +29,11 @@ function Container:CreateParagraph(options)
 		end
 	end
 
+	if info then
+		info.tightBottom = true
+		base.updateLines(self.rows)
+	end
+
 	local fitTurn = 0
 	local measured = false
 	local function fitHeight(animate)
