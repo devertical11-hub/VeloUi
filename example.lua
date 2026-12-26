@@ -2,8 +2,8 @@ local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/Ve
 print("Velo version: " .. tostring(Velo.Version))
 
 local Window = Velo:CreateWindow({
-	Name = "Velo UI Test",
-	LoadingTitle = "Velo UI Test",
+	Name = "Velo",
+	LoadingTitle = "Velo",
 	LoadingSubtitle = "Interactive control showcase",
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
