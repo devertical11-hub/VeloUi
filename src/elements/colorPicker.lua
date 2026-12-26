@@ -15,7 +15,7 @@ local openPopup = popups.open
 
 function Container:CreateColorPicker(options)
 	local window = self.window
-	local row, right, left, text = self:_row(options.Name, 28)
+	local row, right, left, text = self:_row(options.Name)
 	local obj = element(self, options, row, left, text)
 	local swatch = new("TextButton", { Size = UDim2.fromOffset(22, 22), BackgroundColor3 = options.Color or Color3.new(1, 1, 1) }, right)
 	corner(swatch, 7)
