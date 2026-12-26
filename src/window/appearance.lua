@@ -7,7 +7,7 @@ local popups = import("components/popup")
 local Window = import("window/base")
 
 local theme, painted, refreshers = painter.theme, painter.painted, painter.refreshers
-local closePopup = popups.close
+local closeAllPopups = popups.closeAll
 
 function Window:SetTheme(name)
 	local colors = type(name) == "table" and name or Velo.Themes[name]
@@ -108,7 +108,7 @@ function Window:SetVisibility(visible)
 	if self.destroyed or visible == self.visible then
 		return
 	end
-	closePopup()
+	closeAllPopups()
 	self.visible = visible
 	self:_animate(visible)
 end
