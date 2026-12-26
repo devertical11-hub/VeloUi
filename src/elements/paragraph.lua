@@ -10,11 +10,11 @@ function Container:CreateParagraph(options)
 	right:Destroy()
 
 	local title = label(row, options.Title, 14, "text", {
-		Position = UDim2.fromOffset(0, 8),
+		Position = UDim2.fromOffset(0, 16),
 		Size = UDim2.new(1, -6, 0, 20),
 	})
 	local body = label(row, options.Content, 13, "sub", {
-		Position = UDim2.fromOffset(0, 30),
+		Position = UDim2.fromOffset(0, 38),
 		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
@@ -39,8 +39,8 @@ function Container:CreateParagraph(options)
 				return
 			end
 			local bodyHeight = math.ceil(body.TextBounds.Y)
-			-- Add 8px to the paragraph row after the wrapped body.
-			local height = math.max(44, 38 + bodyHeight) + 8
+			-- Keep equal 16px spacing around the paragraph content.
+			local height = math.max(44, 46 + bodyHeight) + 8
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
