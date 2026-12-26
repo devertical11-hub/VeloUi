@@ -10,6 +10,7 @@ local GuiService = game:GetService("GuiService")
 local stack = {}
 local inputBeganConnection, inputEndedConnection
 local pendingStack
+local stopTracking
 
 local function closeFrom(index)
 	if index < 1 or index > #stack then
@@ -103,7 +104,7 @@ local function handlePointer(position, previousStack)
 	end
 end
 
-local function stopTracking()
+stopTracking = function()
 	if inputBeganConnection then
 		inputBeganConnection:Disconnect()
 		inputBeganConnection = nil
