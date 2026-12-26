@@ -27,19 +27,7 @@ end
 local function openPopup(anchor, width, height, build, toRight)
 	closePopup()
 	local catcher = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 1 }, screen.overlay)
-	-- Ignore clicks that land inside the popup, even if the overlay catcher receives them.
-	catcher.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		local position = Vector2.new(input.Position.X, input.Position.Y)
-		local popupPosition, popupSize = frame.AbsolutePosition, frame.AbsoluteSize
-		local inside = position.X >= popupPosition.X and position.X <= popupPosition.X + popupSize.X
-			and position.Y >= popupPosition.Y and position.Y <= popupPosition.Y + popupSize.Y
-		if not inside then
-			closePopup()
-		end
-	end)
+
 
 	local at = anchor.AbsolutePosition - screen.overlay.AbsolutePosition
 	local size, bounds = anchor.AbsoluteSize, screen.overlay.AbsoluteSize
@@ -61,6 +49,19 @@ local function openPopup(anchor, width, height, build, toRight)
 	frame:FindFirstChildOfClass("UIStroke").Transparency = 1
 	new("UIScale", { Scale = screen.scale }, frame)
 	local cleanup = build(frame)
+	-- Ignore clicks that land inside the popup, even if the overlay catcher receives them.
+	catcher.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+			return
+		end
+		local position = Vector2.new(input.Position.X, input.Position.Y)
+		local popupPosition, popupSize = frame.AbsolutePosition, frame.AbsoluteSize
+		local inside = position.X >= popupPosition.X and position.X <= popupPosition.X + popupSize.X
+			and position.Y >= popupPosition.Y and position.Y <= popupPosition.Y + popupSize.Y
+		if not inside then
+			closePopup()
+		end
+	end)
 	popup = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 	groupFade(frame, true, 0.18)
 	tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
