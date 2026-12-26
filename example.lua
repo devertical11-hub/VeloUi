@@ -43,107 +43,43 @@ end
 
 Window:CreateTabGroup("Aimbot")
 local AimbotTab = Window:CreateTab("Aimbot", "target")
+
 AimbotTab:CreateSection("Aimbot", "Left")
 local Aimbot = AimbotTab:CreateToggle({ Name = "Aimbot", Flag = "aimbot_enabled" })
-keyOptions(Aimbot:AddOptions(), "aimbot")
-AimbotTab:CreateToggle({
-	Name = "Visibility Check",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "aimbot_visibility",
-})
-AimbotTab:CreateToggle({
-	Name = "Team Check",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "aimbot_team",
-})
-AimbotTab:CreateSlider({
-	Name = "FOV Radius",
-	Range = { 0, 360 },
-	Suffix = "°",
-	CurrentValue = 128,
-	Flag = "aimbot_fov",
-})
-AimbotTab:CreateColorPicker({
-	Name = "FOV Color",
-	Color = Color3.fromRGB(255, 255, 255),
-	Flag = "aimbot_fov_color",
-})
-AimbotTab:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_show_fov" })
-AimbotTab:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_fov_filled" })
-AimbotTab:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "aimbot_fov_thickness" })
-
-AimbotTab:CreateSection("Targeting", "Right")
+local AimbotOptions = Aimbot:AddOptions()
+keyOptions(AimbotOptions, "aimbot")
+AimbotOptions:CreateSlider({ Name = "FOV Radius", Range = { 0, 360 }, Suffix = "°", CurrentValue = 128, Flag = "aimbot_fov" })
+AimbotOptions:CreateColorPicker({ Name = "FOV Color", Color = Color3.fromRGB(255, 255, 255), Flag = "aimbot_fov_color" })
+AimbotOptions:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_show_fov" })
+AimbotOptions:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_fov_filled" })
+AimbotOptions:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "aimbot_fov_thickness" })
+AimbotTab:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_visibility" })
+AimbotTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_team" })
 addTargetPart(AimbotTab, "aimbot_target_part")
-AimbotTab:CreateSlider({
-	Name = "Smoothness",
-	Range = { 0, 100 },
-	Suffix = "%",
-	CurrentValue = 80,
-	Flag = "aimbot_smoothness",
-})
+AimbotTab:CreateSlider({ Name = "Smoothness", Range = { 0, 100 }, Suffix = "%", CurrentValue = 80, Flag = "aimbot_smoothness" })
 
-AimbotTab:CreateSection("Silent Aim", "Left")
+AimbotTab:CreateSection("Silent Aim", "Right")
 local SilentAim = AimbotTab:CreateToggle({ Name = "Silent Aim", Flag = "silent_aim_enabled" })
-keyOptions(SilentAim:AddOptions(), "silent_aim")
-AimbotTab:CreateToggle({
-	Name = "Ignore Walls",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "silent_aim_ignore_walls",
-})
-AimbotTab:CreateToggle({
-	Name = "Visibility Check",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "silent_aim_visibility",
-})
-AimbotTab:CreateSlider({
-	Name = "FOV Radius",
-	Range = { 0, 360 },
-	Suffix = "°",
-	CurrentValue = 128,
-	Flag = "silent_aim_fov",
-})
-AimbotTab:CreateColorPicker({
-	Name = "FOV Color",
-	Color = Color3.fromRGB(255, 255, 255),
-	Flag = "silent_aim_fov_color",
-})
-AimbotTab:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_show_fov" })
-AimbotTab:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_fov_filled" })
-AimbotTab:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "silent_aim_fov_thickness" })
-
-AimbotTab:CreateSection("Silent Targeting", "Right")
+local SilentOptions = SilentAim:AddOptions()
+keyOptions(SilentOptions, "silent_aim")
+SilentOptions:CreateSlider({ Name = "FOV Radius", Range = { 0, 360 }, Suffix = "°", CurrentValue = 128, Flag = "silent_aim_fov" })
+SilentOptions:CreateColorPicker({ Name = "FOV Color", Color = Color3.fromRGB(255, 255, 255), Flag = "silent_aim_fov_color" })
+SilentOptions:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_show_fov" })
+SilentOptions:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_fov_filled" })
+SilentOptions:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "silent_aim_fov_thickness" })
+AimbotTab:CreateToggle({ Name = "Ignore Walls", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_ignore_walls" })
+AimbotTab:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_visibility" })
 addTargetPart(AimbotTab, "silent_aim_target_part")
-AimbotTab:CreateSlider({
-	Name = "Hit Chance",
-	Range = { 0, 100 },
-	Suffix = "%",
-	CurrentValue = 100,
-	Flag = "silent_aim_hit_chance",
-})
+AimbotTab:CreateSlider({ Name = "Hit Chance", Range = { 0, 100 }, Suffix = "%", CurrentValue = 100, Flag = "silent_aim_hit_chance" })
 
 AimbotTab:CreateSection("Triggerbot", "Left")
 local Triggerbot = AimbotTab:CreateToggle({ Name = "Triggerbot", Flag = "triggerbot_enabled" })
-keyOptions(Triggerbot:AddOptions(), "triggerbot")
-AimbotTab:CreateToggle({
-	Name = "Team Check",
-	Style = "Checkbox",
-	CurrentValue = false,
-	Flag = "triggerbot_team",
-})
-
-AimbotTab:CreateSection("Trigger Settings", "Left")
-addTargetPart(AimbotTab, "triggerbot_target_part")
-AimbotTab:CreateSlider({
-	Name = "Delay",
-	Range = { 0, 1000 },
-	Suffix = "ms",
-	CurrentValue = 0,
-	Flag = "triggerbot_delay",
-})
+local TriggerOptions = Triggerbot:AddOptions()
+keyOptions(TriggerOptions, "triggerbot")
+addTargetPart(TriggerOptions, "triggerbot_target_part")
+AimbotTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = "triggerbot_team" })
+AimbotTab:CreateSlider({ Name = "Delay", Range = { 0, 1000 }, Suffix = "ms", CurrentValue = 0, Flag = "triggerbot_delay" })
+AimbotTab:CreateToggle({ Name = "Burst", Style = "Checkbox", CurrentValue = false, Flag = "triggerbot_burst" })
 
 Window:CreateTabGroup("Visuals")
 local ESPTab = Window:CreateTab("ESP", "list")
