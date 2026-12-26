@@ -18,11 +18,11 @@ function Container:CreateToggle(options)
 	local obj = element(self, options, row, left, text)
 	local isSwitch = options.Style ~= "Checkbox"
 	local box = new("TextButton", { Size = isSwitch and UDim2.fromOffset(36, 21) or UDim2.fromOffset(20, 20) }, right)
-	corner(box, isSwitch and 11 or 7)
+	corner(box, isSwitch and UDim.new(0.5, 0) or 7)
 	local mark
 	if isSwitch then
 		mark = new("Frame", { Size = UDim2.fromOffset(15, 15), Position = UDim2.fromOffset(3, 3) }, box)
-		corner(mark, 8)
+		corner(mark, UDim.new(0.5, 0))
 	else
 		stroke(box, "edge")
 		mark = checkmark(box, UDim2.fromOffset(4, 4), "on")
