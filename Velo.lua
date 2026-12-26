@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.11" }
+	local Velo = { Flags = {}, Version = "1.2.12" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1126,7 +1126,19 @@ modules["elements/container"] = function()
 		for i, info in ipairs(visible) do
 			local previous, following = visible[i - 1], visible[i + 1]
 			if info.divider then
-				info.line.Visible = previous ~= nil and following ~= nil
+				local hasFollowing = following ~= nil
+				if hasFollowing then
+					if info.collapsed then
+						info.frame.Visible = true
+						info.frame.Size = UDim2.new(1, 0, 0, info.height)
+						info.collapsed = false
+					end
+					info.line.Visible = previous ~= nil
+				else
+					info.frame.Visible = false
+					info.frame.Size = UDim2.new(1, 0, 0, 0)
+					info.collapsed = true
+				end
 			else
 				info.line.Visible = previous ~= nil and not previous.divider
 			end
