@@ -1,4 +1,5 @@
 local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
+print("Velo version: " .. tostring(Velo.Version))
 
 local Window = Velo:CreateWindow({
 	Name = "Velo UI Test",
@@ -126,6 +127,7 @@ Controls:CreateDropdown({
 		update("Choice", option[1])
 	end,
 })
+Controls:CreateDivider()
 Controls:CreateSlider({
 	Name = "Slider",
 	Range = { 0, 100 },
@@ -136,7 +138,6 @@ Controls:CreateSlider({
 		update("Slider", value)
 	end,
 })
-Controls:CreateDivider()
 Controls:CreateSection("Text and color", "Right")
 Controls:CreateInput({
 	Name = "Text input",
@@ -153,6 +154,7 @@ Controls:CreateKeybind({
 		update("Keybind", value)
 	end,
 })
+Controls:CreateDivider()
 Controls:CreateColorPicker({
 	Name = "Color picker",
 	Color = Color3.fromRGB(255, 255, 255),
@@ -160,7 +162,6 @@ Controls:CreateColorPicker({
 		update("Color", color)
 	end,
 })
-Controls:CreateDivider()
 Controls:CreateSection("Multi-select and refresh", "Left")
 local multiDropdown = Controls:CreateDropdown({
 	Name = "Multi-select",
