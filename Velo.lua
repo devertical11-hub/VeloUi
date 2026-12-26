@@ -855,10 +855,10 @@ modules["components/popup"] = function()
 	local tween = import("util/tween")
 	local groupFade = import("util/groupFade")
 	local decorate = import("util/decorate")
-
+	
 	local corner, stroke = decorate.corner, decorate.stroke
 	local popup
-
+	
 	local function closePopup()
 		local p = popup
 		if not p then
@@ -875,19 +875,19 @@ modules["components/popup"] = function()
 			p.frame:Destroy()
 		end)
 	end
-
+	
 	local function openPopup(anchor, width, height, build, toRight)
 		closePopup()
 		local catcher = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 1 }, screen.overlay)
-		catcher.MouseButton1Click:Connect(closePopup)
-
+	
+	
 		local at = anchor.AbsolutePosition - screen.overlay.AbsolutePosition
 		local size, bounds = anchor.AbsoluteSize, screen.overlay.AbsoluteSize
 		local x = toRight and at.X + size.X + 10 or at.X + size.X - width * screen.scale
 		local y = toRight and at.Y - 10 or at.Y + size.Y + 6
 		x = math.clamp(x, 8, math.max(8, bounds.X - width * screen.scale - 8))
 		y = math.clamp(y, 8, math.max(8, bounds.Y - height * screen.scale - 8))
-
+	
 		local frame = new("CanvasGroup", {
 			Position = UDim2.fromOffset(x - (toRight and 8 or 0), y - (toRight and 0 or 6)),
 			Size = UDim2.fromOffset(width, height),
@@ -901,15 +901,28 @@ modules["components/popup"] = function()
 		frame:FindFirstChildOfClass("UIStroke").Transparency = 1
 		new("UIScale", { Scale = screen.scale }, frame)
 		local cleanup = build(frame)
+		-- Ignore clicks that land inside the popup, even if the overlay catcher receives them.
+		catcher.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local position = Vector2.new(input.Position.X, input.Position.Y)
+			local popupPosition, popupSize = frame.AbsolutePosition, frame.AbsoluteSize
+			local inside = position.X >= popupPosition.X and position.X <= popupPosition.X + popupSize.X
+				and position.Y >= popupPosition.Y and position.Y <= popupPosition.Y + popupSize.Y
+			if not inside then
+				closePopup()
+			end
+		end)
 		popup = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 		groupFade(frame, true, 0.18)
 		tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
 		return catcher
 	end
-
+	
 	return { open = openPopup, close = closePopup }
+	
 end
-
 modules["components/scroller"] = function()
 	local new = import("util/create")
 
