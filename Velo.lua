@@ -245,7 +245,7 @@ modules["util/decorate"] = function()
 	local new = import("util/create")
 
 	local function corner(obj, radius)
-		new("UICorner", { CornerRadius = typeof(radius) == "UDim" and radius or UDim.new(0, radius or 10) }, obj)
+		new("UICorner", { CornerRadius = UDim.new(0, radius or 10) }, obj)
 	end
 
 	local function stroke(obj, key)
@@ -1269,11 +1269,11 @@ modules["elements/toggle"] = function()
 		local obj = element(self, options, row, left, text)
 		local isSwitch = options.Style ~= "Checkbox"
 		local box = new("TextButton", { Size = isSwitch and UDim2.fromOffset(36, 21) or UDim2.fromOffset(20, 20) }, right)
-		corner(box, isSwitch and UDim.new(0.5, 0) or 7)
+		corner(box, isSwitch and 11 or 7)
 		local mark
 		if isSwitch then
 			mark = new("Frame", { Size = UDim2.fromOffset(15, 15), Position = UDim2.fromOffset(3, 3) }, box)
-			corner(mark, UDim.new(0.5, 0))
+			corner(mark, 8)
 		else
 			stroke(box, "edge")
 			mark = checkmark(box, UDim2.fromOffset(4, 4), "on")
