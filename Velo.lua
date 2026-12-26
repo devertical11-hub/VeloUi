@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.7" }
+	local Velo = { Flags = {}, Version = "1.2.8" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -860,6 +860,9 @@ modules["components/popup"] = function()
 	local UserInputService = game:GetService("UserInputService")
 	local GuiService = game:GetService("GuiService")
 	local stack = {}
+	local inputBeganConnection, inputEndedConnection
+	local pendingStack
+	local stopTracking
 	
 	local function closeFrom(index)
 		if index < 1 or index > #stack then
@@ -879,6 +882,9 @@ modules["components/popup"] = function()
 				end
 			end)
 		end
+		if #stack == 0 then
+			stopTracking()
+		end
 	end
 	
 	local function closePopup()
@@ -895,19 +901,15 @@ modules["components/popup"] = function()
 			and y >= position.Y and y <= position.Y + size.Y
 	end
 	
-	local function handleOutsideClick(popup)
-		local ownIndex
-		for i, entry in ipairs(stack) do
-			if entry == popup then
-				ownIndex = i
-				break
+	local function activeIndex(entry)
+		for i, current in ipairs(stack) do
+			if current == entry then
+				return i
 			end
 		end
-		if not ownIndex then
-			return
-		end
+	end
 	
-		local position = UserInputService:GetMouseLocation()
+	local function handlePointer(position, previousStack)
 		local inset = GuiService:GetGuiInset()
 		local x, y = position.X, position.Y
 		if not screen.gui.IgnoreGuiInset then
@@ -915,21 +917,77 @@ modules["components/popup"] = function()
 			y -= inset.Y
 		end
 	
-		local containingIndex
-		for i = #stack, 1, -1 do
-			if isInside(stack[i].frame, x, y) then
-				containingIndex = i
+		local active = {}
+		for _, entry in ipairs(previousStack) do
+			if activeIndex(entry) then
+				table.insert(active, entry)
+			end
+		end
+		if #active == 0 then
+			return
+		end
+	
+		-- Re-clicking a dropdown trigger closes that popup even when the full-screen
+		-- catcher prevents the trigger button itself from receiving the click.
+		for i = #active, 1, -1 do
+			if isInside(active[i].anchor, x, y) then
+				local index = activeIndex(active[i])
+				if index then
+					closeFrom(index)
+				end
+				return
+			end
+		end
+	
+		local containing
+		for i = #active, 1, -1 do
+			if isInside(active[i].frame, x, y) then
+				containing = active[i]
 				break
 			end
 		end
-		if containingIndex then
-			-- A click in a parent popup dismisses only its child popups.
-			if containingIndex < #stack then
-				closeFrom(containingIndex + 1)
+		if containing then
+			local index = activeIndex(containing)
+			if index and index < #stack then
+				closeFrom(index + 1)
 			end
 		else
 			closeAll()
 		end
+	end
+	
+	stopTracking = function()
+		if inputBeganConnection then
+			inputBeganConnection:Disconnect()
+			inputBeganConnection = nil
+		end
+		if inputEndedConnection then
+			inputEndedConnection:Disconnect()
+			inputEndedConnection = nil
+		end
+		pendingStack = nil
+	end
+	
+	local function startTracking()
+		if inputBeganConnection then
+			return
+		end
+		inputBeganConnection = UserInputService.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				pendingStack = table.clone(stack)
+			end
+		end)
+		inputEndedConnection = UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local previousStack = pendingStack or {}
+			pendingStack = nil
+			local position = Vector2.new(input.Position.X, input.Position.Y)
+			task.defer(function()
+				handlePointer(position, previousStack)
+			end)
+		end)
 	end
 	
 	local function openPopup(anchor, width, height, build, toRight)
@@ -982,9 +1040,7 @@ modules["components/popup"] = function()
 		local cleanup = build(frame)
 		local entry = { anchor = anchor, frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 		table.insert(stack, entry)
-		catcher.MouseButton1Click:Connect(function()
-			handleOutsideClick(entry)
-		end)
+		startTracking()
 		groupFade(frame, true, 0.18)
 		tween(frame, { Position = UDim2.fromOffset(x, y) }, 0.18)
 		return catcher
