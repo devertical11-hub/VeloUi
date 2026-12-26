@@ -6,7 +6,6 @@ local Container, element = base.Container, base.element
 
 function Container:CreateParagraph(options)
 	local row, right, left = self:_row(options.Title)
-	row.ClipsDescendants = false
 	left:Destroy()
 	right:Destroy()
 
@@ -30,10 +29,6 @@ function Container:CreateParagraph(options)
 		end
 	end
 
-	if info then
-		info.paragraph = true
-	end
-
 	local fitTurn = 0
 	local measured = false
 	local function fitHeight(animate)
@@ -44,9 +39,8 @@ function Container:CreateParagraph(options)
 				return
 			end
 			local bodyHeight = math.ceil(body.TextBounds.Y)
-			-- A trailing paragraph uses the card's bottom padding as its final 8px.
-			local trailing = info and info.trailingParagraph
-			local height = math.max(trailing and 38 or 44, (trailing and 24 or 38) + bodyHeight)
+			-- Keep 8px below the wrapped body in the paragraph row itself.
+			local height = math.max(44, 38 + bodyHeight)
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
@@ -69,11 +63,7 @@ function Container:CreateParagraph(options)
 	body:GetPropertyChangedSignal("TextBounds"):Connect(function()
 		fitHeight(true)
 	end)
-	if info then
-		info.resize = fitHeight
-	end
 	fitHeight(false)
-	base.updateLines(self.rows)
 
 	local obj = element(self, { Name = options.Title }, row)
 	function obj:Set(new_)
