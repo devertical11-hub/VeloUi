@@ -39,8 +39,8 @@ function Container:CreateParagraph(options)
 				return
 			end
 			local bodyHeight = math.ceil(body.TextBounds.Y)
-			-- Keep 8px below the wrapped body in the paragraph row itself.
-			local height = math.max(44, 38 + bodyHeight)
+			-- Add 8px to the paragraph row after the wrapped body.
+			local height = math.max(44, 38 + bodyHeight) + 8
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
