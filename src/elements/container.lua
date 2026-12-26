@@ -28,6 +28,24 @@ local function changed(window)
 	end
 end
 
+local function updateLines(rows)
+	local visible = {}
+	for _, info in ipairs(rows) do
+		info.line.Visible = false
+		if info.match ~= false then
+			table.insert(visible, info)
+		end
+	end
+	for i, info in ipairs(visible) do
+		local previous, following = visible[i - 1], visible[i + 1]
+		if info.divider then
+			info.line.Visible = previous ~= nil and following ~= nil
+		else
+			info.line.Visible = previous ~= nil and not previous.divider
+		end
+	end
+end
+
 function Container:_row(name, height)
 	local row = new("Frame", { Size = UDim2.new(1, 0, 0, height or 44), BackgroundTransparency = 1, ClipsDescendants = true }, self:_card())
 	row.LayoutOrder = #row.Parent:GetChildren()
@@ -42,8 +60,8 @@ function Container:_row(name, height)
 		BackgroundTransparency = 1,
 	}, row)
 	list(right, 6, true, Enum.HorizontalAlignment.Right)
-	table.insert(self.rows, { frame = row, line = line, name = string.lower(name), height = height or 44 })
-	line.Visible = #self.rows > 1
+	table.insert(self.rows, { frame = row, line = line, name = string.lower(name), height = height or 44, match = true })
+	updateLines(self.rows)
 	return row, right, left, text
 end
 
@@ -106,4 +124,4 @@ local function element(container, options, row, left, text)
 	return self
 end
 
-return { Container = Container, element = element, register = register, changed = changed }
+return { Container = Container, element = element, register = register, changed = changed, updateLines = updateLines }
