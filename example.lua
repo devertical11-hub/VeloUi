@@ -25,7 +25,9 @@ local order = {
 	"Keybind",
 	"Color",
 	"Popup dropdown",
+	"Popup slider",
 	"Popup color",
+	"Popup",
 	"Popup checkbox",
 	"Theme",
 	"Graphic background",
@@ -41,7 +43,9 @@ local values = {
 	Keybind = "F",
 	Color = "#FFFFFF",
 	["Popup dropdown"] = "One",
+	["Popup slider"] = 5,
 	["Popup color"] = "#FF69B4",
+	Popup = "Closed",
 	["Popup checkbox"] = false,
 	Theme = "Dark",
 	["Graphic background"] = true,
@@ -138,6 +142,7 @@ Controls:CreateSlider({
 		update("Slider", value)
 	end,
 })
+Controls:CreateDivider()
 Controls:CreateSection("Text and color", "Right")
 Controls:CreateInput({
 	Name = "Text input",
@@ -161,6 +166,7 @@ Controls:CreateColorPicker({
 		update("Color", color)
 	end,
 })
+Controls:CreateDivider()
 Controls:CreateSection("Multi-select and refresh", "Left")
 local multiDropdown = Controls:CreateDropdown({
 	Name = "Multi-select",
