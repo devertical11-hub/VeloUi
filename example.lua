@@ -7,12 +7,6 @@ local Window = Velo:CreateWindow({
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
 	Background = true,
-	ConfigurationSaving = {
-		Enabled = true,
-		FolderName = "VeloUITest",
-		FileName = "example",
-	},
-	Profiles = { "default", "alternate" },
 })
 
 local order = {
@@ -20,6 +14,7 @@ local order = {
 	"Checkbox",
 	"Choice",
 	"Multi-select",
+	"Available choices",
 	"Slider",
 	"Text input",
 	"Keybind",
@@ -29,15 +24,13 @@ local order = {
 	"Popup color",
 	"Popup",
 	"Popup checkbox",
-	"Theme",
-	"Graphic background",
-	"Background opacity",
 }
 local values = {
 	Switch = false,
 	Checkbox = false,
 	Choice = "First",
 	["Multi-select"] = "Alpha",
+	["Available choices"] = "Alpha, Beta, Gamma",
 	Slider = 50,
 	["Text input"] = "Hello Velo",
 	Keybind = "F",
@@ -47,9 +40,6 @@ local values = {
 	["Popup color"] = "#FF69B4",
 	Popup = "Closed",
 	["Popup checkbox"] = false,
-	Theme = "Dark",
-	["Graphic background"] = true,
-	["Background opacity"] = 40,
 }
 
 local function display(value)
@@ -177,12 +167,18 @@ local multiDropdown = Controls:CreateDropdown({
 		update("Multi-select", option)
 	end,
 })
+local refreshedChoices = false
 Controls:CreateButton({
 	Name = "Refresh choices",
 	Text = "Refresh",
 	Callback = function()
-		multiDropdown:Refresh({ "Alpha", "Beta", "Gamma", "Delta" })
-		update("Multi-select", multiDropdown.CurrentOption)
+		refreshedChoices = not refreshedChoices
+		local choices = refreshedChoices
+			and { "Alpha", "Beta", "Gamma", "Delta" }
+			or { "Alpha", "Beta", "Gamma" }
+		multiDropdown:Refresh(choices)
+		multiDropdown:Set(refreshedChoices and { "Alpha", "Delta" } or { "Alpha", "Beta" })
+		update("Available choices", table.concat(choices, ", "))
 	end,
 })
 
@@ -232,62 +228,4 @@ PopupTest:CreateParagraph({
 	Content = "Open the options with the ••• button. Test the dropdown and color picker inside it; the parent popup should stay open.",
 })
 
-Window:CreateTabGroup("Settings")
-local Settings = Window:CreateTab("Settings", "settings")
-Settings:CreateSection("Theme and background", "Left")
-Settings:CreateDropdown({
-	Name = "Theme",
-	Options = { "Dark", "Light", "Amethyst", "Ocean", "Green", "Amber" },
-	CurrentOption = "Dark",
-	Callback = function(option)
-		Window:SetTheme(option[1])
-		update("Theme", option[1])
-	end,
-})
-Settings:CreateToggle({
-	Name = "Graphic background",
-	CurrentValue = true,
-	Callback = function(value)
-		Window:SetBackground(value)
-		update("Graphic background", value)
-	end,
-})
-Settings:CreateSlider({
-	Name = "Background opacity",
-	Range = { 0, 100 },
-	Suffix = "%",
-	CurrentValue = 40,
-	Callback = function(value)
-		Window:SetBackgroundTransparency(value / 100)
-		update("Background opacity", value)
-	end,
-})
-Settings:CreateSection("Configuration", "Right")
-Settings:CreateButton({
-	Name = "Save configuration",
-	Text = "Save",
-	Callback = function()
-		Window:SaveConfiguration()
-		Velo:Notify({ Title = "Test settings saved" })
-	end,
-})
-Settings:CreateButton({
-	Name = "Load configuration",
-	Text = "Load",
-	Callback = function()
-		local loaded = Window:LoadConfiguration()
-		Velo:Notify({
-			Title = loaded and "Test settings loaded" or "No saved test settings",
-		})
-	end,
-})
-Settings:CreateButton({
-	Name = "Reset configuration",
-	Text = "Reset",
-	Callback = function()
-		Window:ResetConfiguration()
-		Velo:Notify({ Title = "Test settings reset" })
-	end,
-})
 
-Window:LoadConfiguration()
