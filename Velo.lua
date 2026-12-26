@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.14" }
+	local Velo = { Flags = {}, Version = "1.2.15" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1544,13 +1544,13 @@ modules["elements/slider"] = function()
 	local textbox = import("components/textbox")
 	local draggable = import("components/draggable")
 	local run = import("util/run")
-
+	
 	local Container, element, register, changed = base.Container, base.element, base.register, base.changed
 	local corner = decorate.corner
-
+	
 	function Container:CreateSlider(options)
 		local window = self.window
-		local row, right, left, text = self:_row(options.Name)
+		local row, right, left, text = self:_row(options.Name, 28)
 		local obj = element(self, options, row, left, text)
 		local min, max = options.Range[1], options.Range[2]
 		local step = options.Increment or 1
@@ -1563,13 +1563,13 @@ modules["elements/slider"] = function()
 		corner(clip, 6)
 		local fill = clip
 		local value = textbox(right, "", "", 56)
-
+	
 		local function show()
 			value.Text = obj.CurrentValue == 0 and "Auto" or tostring(obj.CurrentValue) .. (options.Suffix or "")
 			local alpha = max > min and (obj.CurrentValue - min) / (max - min) or 0
 			tween(clip, { Size = UDim2.fromScale(alpha, 1) }, 0.3)
 		end
-
+	
 		function obj:Set(n)
 			n = math.clamp(min + math.floor((n - min) / step + 0.5) * step, min, max)
 			n = math.floor(n * 1000 + 0.5) / 1000
@@ -1584,7 +1584,7 @@ modules["elements/slider"] = function()
 		function obj:Serialize()
 			return self.CurrentValue
 		end
-
+	
 		draggable(track, function(position, began)
 			if began then
 				tween(fill, { BackgroundTransparency = 0.15 }, 0.15)
@@ -1606,9 +1606,8 @@ modules["elements/slider"] = function()
 		register(window, obj, options)
 		return obj
 	end
-
+	
 end
-
 modules["elements/input"] = function()
 	local base = import("elements/container")
 	local textbox = import("components/textbox")
@@ -1851,15 +1850,15 @@ modules["elements/colorPicker"] = function()
 	local popups = import("components/popup")
 	local draggable = import("components/draggable")
 	local run = import("util/run")
-
+	
 	local Container, element, register, changed = base.Container, base.element, base.register, base.changed
 	local corner, stroke = decorate.corner, decorate.stroke
 	local animateButton = buttons.animate
 	local openPopup = popups.open
-
+	
 	function Container:CreateColorPicker(options)
 		local window = self.window
-		local row, right, left, text = self:_row(options.Name)
+		local row, right, left, text = self:_row(options.Name, 28)
 		local obj = element(self, options, row, left, text)
 		local swatch = new("TextButton", { Size = UDim2.fromOffset(22, 22), BackgroundColor3 = options.Color or Color3.new(1, 1, 1) }, right)
 		corner(swatch, 7)
@@ -1867,7 +1866,7 @@ modules["elements/colorPicker"] = function()
 		animateButton(swatch)
 		obj.Color = swatch.BackgroundColor3
 		local sync
-
+	
 		function obj:Set(color)
 			self.Color = color
 			tween(swatch, { BackgroundColor3 = color })
@@ -1880,7 +1879,7 @@ modules["elements/colorPicker"] = function()
 		function obj:Serialize()
 			return self.Color:ToHex()
 		end
-
+	
 		swatch.MouseButton1Click:Connect(function()
 			openPopup(swatch, 200, 246, function(frame)
 				local h, s, v = obj.Color:ToHSV()
@@ -1917,7 +1916,7 @@ modules["elements/colorPicker"] = function()
 				local mark = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(4, 20), Theme = { BackgroundColor3 = "text" } }, bright)
 				local hex = textbox(frame, "", "#FFFFFF", 176)
 				hex.Position = UDim2.fromOffset(12, 204)
-
+	
 				sync = function()
 					local nh, ns, nv = obj.Color:ToHSV()
 					if nv > 0 then
@@ -1932,7 +1931,7 @@ modules["elements/colorPicker"] = function()
 					hex.Text = "#" .. string.upper(obj.Color:ToHex())
 				end
 				sync()
-
+	
 				draggable(wheel, function(position)
 					local d = Vector2.new(position.X, position.Y) - (wheel.AbsolutePosition + wheel.AbsoluteSize / 2)
 					h = (math.atan2(d.Y, d.X) / (math.pi * 2)) % 1
@@ -1957,8 +1956,8 @@ modules["elements/colorPicker"] = function()
 		register(window, obj, options)
 		return obj
 	end
+	
 end
-
 modules["elements/label"] = function()
 	local base = import("elements/container")
 	local tween = import("util/tween")
