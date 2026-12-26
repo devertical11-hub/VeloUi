@@ -115,7 +115,6 @@ modules["util/create"] = function()
 		if class == "TextButton" then
 			obj.AutoButtonColor = false
 			obj.Text = ""
-			obj.ToolTip = ""
 		end
 		local colors = props.Theme
 		props.Theme = nil
@@ -1095,32 +1094,32 @@ modules["elements/container"] = function()
 	local buttons = import("components/button")
 	local popups = import("components/popup")
 	local scroller = import("components/scroller")
-
+	
 	local pad = decorate.pad
 	local animateButton = buttons.animate
 	local openPopup = popups.open
-
+	
 	local Container = {}
 	Container.__index = Container
-
+	
 	local function register(window, element, options)
 		if options.Flag then
 			Velo.Flags[options.Flag] = element
 			window.defaults[options.Flag] = element:Serialize()
 		end
 	end
-
+	
 	local function changed(window)
 		if window.autoSave and not window.loading then
 			window:SaveConfiguration()
 		end
 	end
-
+	
 	function Container:_row(name, height)
 		local row = new("Frame", { Size = UDim2.new(1, 0, 0, height or 44), BackgroundTransparency = 1, ClipsDescendants = true }, self:_card())
 		row.LayoutOrder = #row.Parent:GetChildren()
 		local line = new("Frame", { Size = UDim2.new(1, 0, 0, 1), Theme = { BackgroundColor3 = "line" } }, row)
-		local left = new("Frame", { Size = UDim2.new(0.55, 0, 1, 0), BackgroundTransparency = 1 }, row)
+		local left = new("Frame", { Size = UDim2.new(0.55, 0, 1, 0), BackgroundTransparency = 1, ClipsDescendants = true }, row)
 		list(left, 6, true)
 		local text = label(left, name, 15, "text", { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X })
 		local right = new("Frame", {
@@ -1134,10 +1133,10 @@ modules["elements/container"] = function()
 		line.Visible = #self.rows > 1
 		return row, right, left, text
 	end
-
+	
 	local function element(container, options, row, left, text)
 		local self = { Name = options.Name, Frame = row }
-
+	
 		function self:SetVisible(visible)
 			for _, info in ipairs(container.rows) do
 				if info.frame == row then
@@ -1146,7 +1145,7 @@ modules["elements/container"] = function()
 			end
 			container.window:_filter()
 		end
-
+	
 		function self:AddOptions()
 			local sub = setmetatable({ window = container.window, rows = {} }, Container)
 			local panel = new("Frame", {
@@ -1190,13 +1189,13 @@ modules["elements/container"] = function()
 			end)
 			return sub
 		end
-
+	
 		return self
 	end
-
+	
 	return { Container = Container, element = element, register = register, changed = changed }
+	
 end
-
 modules["window/background"] = function()
 	local new = import("util/create")
 	local decorate = import("util/decorate")
