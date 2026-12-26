@@ -56,7 +56,10 @@ local function unstage(window)
 		end
 	end
 	frame.BackgroundTransparency = 0
-	frame:FindFirstChildOfClass("UIStroke").Transparency = 0
+	local stroke = frame:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Transparency = 0
+	end
 	canvas:Destroy()
 end
 
@@ -77,7 +80,9 @@ function Window:_animate(visible)
 	local shadow = frame:FindFirstChildOfClass("UIShadow")
 	local low = self.home + UDim2.fromOffset(0, 18)
 	if not frame.Visible then
-		stroke.Transparency = 1
+		if stroke then
+			stroke.Transparency = 1
+		end
 		if shadow then
 			shadow.Transparency = 1
 		end
@@ -88,7 +93,9 @@ function Window:_animate(visible)
 	local direction = visible and Enum.EasingDirection.Out or Enum.EasingDirection.In
 	tween(frame, { Position = visible and self.home or low }, time, Enum.EasingStyle.Quart, direction)
 	tween(self.stage, { GroupTransparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
-	tween(stroke, { Transparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	if stroke then
+		tween(stroke, { Transparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	end
 	if shadow then
 		tween(shadow, { Transparency = visible and 0.62 or 1 }, time, Enum.EasingStyle.Sine, direction)
 	end
