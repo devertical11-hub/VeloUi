@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.9" }
+	local Velo = { Flags = {}, Version = "1.2.10" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -106,7 +106,7 @@ end
 modules["util/create"] = function()
 	local painter = import("core/theme")
 	local font = import("assets/font")
-
+	
 	local function new(class, props, parent)
 		local obj = Instance.new(class)
 		if obj:IsA("GuiObject") then
@@ -115,6 +115,7 @@ modules["util/create"] = function()
 		if class == "TextButton" then
 			obj.AutoButtonColor = false
 			obj.Text = ""
+			obj.ToolTip = ""
 		end
 		local colors = props.Theme
 		props.Theme = nil
@@ -130,10 +131,10 @@ modules["util/create"] = function()
 		obj.Parent = parent
 		return obj
 	end
-
+	
 	return new
+	
 end
-
 modules["util/layout"] = function()
 	local new = import("util/create")
 
