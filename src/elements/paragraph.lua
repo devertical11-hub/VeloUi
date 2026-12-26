@@ -10,11 +10,11 @@ function Container:CreateParagraph(options)
 	right:Destroy()
 
 	local title = label(row, options.Title, 14, "text", {
-		Position = UDim2.fromOffset(0, 14),
+		Position = UDim2.fromOffset(0, 13),
 		Size = UDim2.new(1, -6, 0, 20),
 	})
 	local body = label(row, options.Content, 13, "sub", {
-		Position = UDim2.fromOffset(0, 37),
+		Position = UDim2.fromOffset(0, 36),
 		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
