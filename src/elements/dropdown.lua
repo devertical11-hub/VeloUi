@@ -49,7 +49,6 @@ function Container:CreateDropdown(options)
 
 	head.MouseButton1Click:Connect(function()
 		local height = math.min(#choices, 7) * 32 + 10
-		tween(chevron, { Rotation = 180 }, 0.15)
 		local opened = openPopup(head, 160, height, function(frame)
 			local scroll = new("ScrollingFrame", {
 				Size = UDim2.new(1, 0, 0, height),
@@ -84,6 +83,11 @@ function Container:CreateDropdown(options)
 				end)
 			end
 		end)
+		if not opened then
+			tween(chevron, { Rotation = 0 }, 0.15)
+			return
+		end
+		tween(chevron, { Rotation = 180 }, 0.15)
 		opened.Destroying:Connect(function()
 			tween(chevron, { Rotation = 0 }, 0.15)
 		end)
