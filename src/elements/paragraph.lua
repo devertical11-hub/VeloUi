@@ -9,11 +9,11 @@ function Container:CreateParagraph(options)
 	right:Destroy()
 
 	local title = label(row, options.Title, 14, "text", {
-		Position = UDim2.fromOffset(0, 6),
+		Position = UDim2.fromOffset(0, 4),
 		Size = UDim2.new(1, -6, 0, 20),
 	})
 	local body = label(row, options.Content, 13, "sub", {
-		Position = UDim2.fromOffset(0, 24),
+		Position = UDim2.fromOffset(0, 25),
 		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
@@ -33,7 +33,7 @@ function Container:CreateParagraph(options)
 			if not row.Parent then
 				return
 			end
-			local height = math.max(44, 28 + math.ceil(body.TextBounds.Y))
+			local height = math.max(44, 29 + math.ceil(body.TextBounds.Y))
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
