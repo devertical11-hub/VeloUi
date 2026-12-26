@@ -1,6 +1,5 @@
 local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
 print("Velo version: " .. tostring(Velo.Version))
-Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
 
 local Window = Velo:CreateWindow({
 	Name = "Velo",
