@@ -9,6 +9,7 @@ local function new(class, props, parent)
 	if class == "TextButton" then
 		obj.AutoButtonColor = false
 		obj.Text = ""
+		obj.ToolTip = ""
 	end
 	local colors = props.Theme
 	props.Theme = nil
