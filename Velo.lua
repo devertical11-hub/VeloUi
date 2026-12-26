@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.27" }
+	local Velo = { Flags = {}, Version = "1.2.28" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -313,7 +313,7 @@ modules["components/card"] = function()
 		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, frame)
 		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 1, 0), BackgroundTransparency = 1 }, frame)
 		local layout = list(body, 6)
-		label(body, title, 14, "text", { Font = Enum.Font.GothamBold })
+		label(body, title, 16, "text", { Font = Enum.Font.GothamBold })
 		if content and content ~= "" then
 			label(body, content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
 		end
