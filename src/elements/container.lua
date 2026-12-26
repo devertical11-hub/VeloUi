@@ -40,18 +40,6 @@ local function updateLines(rows)
 	if lastContent and lastContent.divider then
 		lastContent = visible[#visible - 1]
 	end
-	for _, info in ipairs(rows) do
-		if info.paragraph then
-			local trailing = info == lastContent
-			if info.trailingParagraph ~= trailing then
-				info.trailingParagraph = trailing
-				if info.resize then
-					info.resize(true)
-				end
-			end
-		end
-	end
-
 	for i, info in ipairs(visible) do
 		local previous, following = visible[i - 1], visible[i + 1]
 		if info.divider then
