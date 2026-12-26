@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.6" }
+	local Velo = { Flags = {}, Version = "1.2.7" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -933,6 +933,13 @@ modules["components/popup"] = function()
 	end
 	
 	local function openPopup(anchor, width, height, build, toRight)
+		for i = #stack, 1, -1 do
+			if stack[i].anchor == anchor then
+				closeFrom(i)
+				return nil
+			end
+		end
+	
 		local ownerIndex
 		for i = #stack, 1, -1 do
 			if anchor == stack[i].frame or anchor:IsDescendantOf(stack[i].frame) then
@@ -973,7 +980,7 @@ modules["components/popup"] = function()
 		frame:FindFirstChildOfClass("UIStroke").Transparency = 1
 		new("UIScale", { Scale = screen.scale }, frame)
 		local cleanup = build(frame)
-		local entry = { frame = frame, catcher = catcher, width = width, cleanup = cleanup }
+		local entry = { anchor = anchor, frame = frame, catcher = catcher, width = width, cleanup = cleanup }
 		table.insert(stack, entry)
 		catcher.MouseButton1Click:Connect(function()
 			handleOutsideClick(entry)
@@ -1597,12 +1604,12 @@ modules["elements/dropdown"] = function()
 	local choiceItem = import("components/choice")
 	local list = import("util/layout")
 	local run = import("util/run")
-
+	
 	local Container, element, register, changed = base.Container, base.element, base.register, base.changed
 	local pad = decorate.pad
 	local button = buttons.create
 	local openPopup, closePopup = popups.open, popups.close
-
+	
 	function Container:CreateDropdown(options)
 		local window = self.window
 		local row, right, left, text = self:_row(options.Name)
@@ -1611,7 +1618,7 @@ modules["elements/dropdown"] = function()
 		local choices = table.clone(options.Options)
 		local head = button(right, "", 146)
 		local chevron = addChevron(head)
-
+	
 		local function selection(v)
 			if type(v) == "string" then
 				v = { v }
@@ -1621,7 +1628,7 @@ modules["elements/dropdown"] = function()
 		local function show()
 			head.Text = #obj.CurrentOption > 0 and table.concat(obj.CurrentOption, ", ") or "None"
 		end
-
+	
 		function obj:Set(v)
 			self.CurrentOption = selection(v)
 			show()
@@ -1635,10 +1642,9 @@ modules["elements/dropdown"] = function()
 		function obj:Serialize()
 			return table.clone(self.CurrentOption)
 		end
-
+	
 		head.MouseButton1Click:Connect(function()
 			local height = math.min(#choices, 7) * 32 + 10
-			tween(chevron, { Rotation = 180 }, 0.15)
 			local opened = openPopup(head, 160, height, function(frame)
 				local scroll = new("ScrollingFrame", {
 					Size = UDim2.new(1, 0, 0, height),
@@ -1673,6 +1679,11 @@ modules["elements/dropdown"] = function()
 					end)
 				end
 			end)
+			if not opened then
+				tween(chevron, { Rotation = 0 }, 0.15)
+				return
+			end
+			tween(chevron, { Rotation = 180 }, 0.15)
 			opened.Destroying:Connect(function()
 				tween(chevron, { Rotation = 0 }, 0.15)
 			end)
@@ -1682,9 +1693,8 @@ modules["elements/dropdown"] = function()
 		register(window, obj, options)
 		return obj
 	end
-
+	
 end
-
 modules["elements/keybind"] = function()
 	local base = import("elements/container")
 	local tween = import("util/tween")
