@@ -5,6 +5,8 @@ local groupFade = import("util/groupFade")
 local decorate = import("util/decorate")
 
 local corner, stroke = decorate.corner, decorate.stroke
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local popup
 
 local function closePopup()
@@ -49,15 +51,19 @@ local function openPopup(anchor, width, height, build, toRight)
 	frame:FindFirstChildOfClass("UIStroke").Transparency = 1
 	new("UIScale", { Scale = screen.scale }, frame)
 	local cleanup = build(frame)
-	-- Ignore clicks that land inside the popup, even if the overlay catcher receives them.
-	catcher.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		local position = Vector2.new(input.Position.X, input.Position.Y)
+	-- The overlay can receive the same click as a popup control. Only close when the
+	-- pointer is actually outside the popup, using mouse coordinates at click time.
+	catcher.MouseButton1Click:Connect(function()
+		local position = UserInputService:GetMouseLocation()
+		local inset = GuiService:GetGuiInset()
 		local popupPosition, popupSize = frame.AbsolutePosition, frame.AbsoluteSize
-		local inside = position.X >= popupPosition.X and position.X <= popupPosition.X + popupSize.X
-			and position.Y >= popupPosition.Y and position.Y <= popupPosition.Y + popupSize.Y
+		local x, y = position.X, position.Y
+		if not screen.gui.IgnoreGuiInset then
+			x -= inset.X
+			y -= inset.Y
+		end
+		local inside = x >= popupPosition.X and x <= popupPosition.X + popupSize.X
+			and y >= popupPosition.Y and y <= popupPosition.Y + popupSize.Y
 		if not inside then
 			closePopup()
 		end
