@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.20" }
+	local Velo = { Flags = {}, Version = "1.2.21" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1127,10 +1127,16 @@ modules["elements/container"] = function()
 		if lastContent and lastContent.divider then
 			lastContent = visible[#visible - 1]
 		end
-		local card = rows[1] and rows[1].frame.Parent
-		local padding = card and card:FindFirstChildOfClass("UIPadding")
-		if padding then
-			padding.PaddingBottom = UDim.new(0, lastContent and lastContent.tightBottom and 0 or 14)
+		for _, info in ipairs(rows) do
+			if info.paragraph then
+				local trailing = info == lastContent
+				if info.trailingParagraph ~= trailing then
+					info.trailingParagraph = trailing
+					if info.resize then
+						info.resize(true)
+					end
+				end
+			end
 		end
 	
 		for i, info in ipairs(visible) do
@@ -1995,6 +2001,7 @@ modules["elements/paragraph"] = function()
 	
 	function Container:CreateParagraph(options)
 		local row, right, left = self:_row(options.Title)
+		row.ClipsDescendants = false
 		left:Destroy()
 		right:Destroy()
 	
@@ -2019,8 +2026,7 @@ modules["elements/paragraph"] = function()
 		end
 	
 		if info then
-			info.tightBottom = true
-			base.updateLines(self.rows)
+			info.paragraph = true
 		end
 	
 		local fitTurn = 0
@@ -2033,8 +2039,9 @@ modules["elements/paragraph"] = function()
 					return
 				end
 				local bodyHeight = math.ceil(body.TextBounds.Y)
-				-- Keep 8px above the title and below the wrapped content.
-				local height = math.max(44, 38 + bodyHeight)
+				-- A trailing paragraph uses the card's bottom padding as its final 8px.
+				local trailing = info and info.trailingParagraph
+				local height = math.max(trailing and 38 or 44, (trailing and 24 or 38) + bodyHeight)
 				if info then
 					info.height = height
 					if info.match ~= false and not info.hidden then
@@ -2057,7 +2064,11 @@ modules["elements/paragraph"] = function()
 		body:GetPropertyChangedSignal("TextBounds"):Connect(function()
 			fitHeight(true)
 		end)
+		if info then
+			info.resize = fitHeight
+		end
 		fitHeight(false)
+		base.updateLines(self.rows)
 	
 		local obj = element(self, { Name = options.Title }, row)
 		function obj:Set(new_)
