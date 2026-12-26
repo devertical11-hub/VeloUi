@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.28" }
+	local Velo = { Flags = {}, Version = "1.2.29" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -313,7 +313,11 @@ modules["components/card"] = function()
 		new("ImageLabel", { Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, Image = BELL, Theme = { ImageColor3 = "accent" } }, frame)
 		local body = new("Frame", { Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 1, 0), BackgroundTransparency = 1 }, frame)
 		local layout = list(body, 6)
-		label(body, title, 16, "text", { Font = Enum.Font.GothamBold })
+		local titleRow = new("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1 }, body)
+		label(titleRow, title, 16, "text", {
+			Font = Enum.Font.GothamBold,
+			Position = UDim2.fromOffset(0, -2),
+		})
 		if content and content ~= "" then
 			label(body, content, 13, "sub", { TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y })
 		end
@@ -2713,22 +2717,66 @@ modules["window/input"] = function()
 	local popups = import("components/popup")
 
 	local UserInputService = game:GetService("UserInputService")
+	local RunService = game:GetService("RunService")
+	local FOLLOW_RATE = 9
+	local SNAP_DISTANCE = 0.15
 
 	local connect = connections.connect
 	local closePopup = popups.close
 
 	local function bindInput(window, frame, header, logo, grip)
+		local start, origin
+		local currentDelta = Vector2.new(0, 0)
+		local targetDelta = currentDelta
+		local dragActive = false
+		local followConnection
+
+		local function stopFollow()
+			if followConnection then
+				followConnection:Disconnect()
+				followConnection = nil
+			end
+		end
+
+		local function followTarget(dt)
+			if not frame.Parent then
+				stopFollow()
+				return
+			end
+
+			local dx, dy = targetDelta.X - currentDelta.X, targetDelta.Y - currentDelta.Y
+			if dx ~= 0 or dy ~= 0 then
+				if math.abs(dx) < SNAP_DISTANCE and math.abs(dy) < SNAP_DISTANCE then
+					currentDelta = targetDelta
+				else
+					local alpha = 1 - math.exp(-dt * FOLLOW_RATE)
+					currentDelta += Vector2.new(dx * alpha, dy * alpha)
+				end
+				frame.Position = origin + UDim2.fromOffset(currentDelta.X, currentDelta.Y)
+			end
+
+			if not dragActive and currentDelta == targetDelta then
+				stopFollow()
+			end
+		end
+
 		for _, handle in ipairs({ header, logo, grip }) do
 			handle.Active = true
-			local start, origin
 			draggable(handle, function(position, began)
 				if began then
 					start, origin = position, frame.Position
+					currentDelta = Vector2.new(0, 0)
+					targetDelta = currentDelta
+					dragActive = true
 					closePopup()
+					stopFollow()
+					followConnection = RunService.RenderStepped:Connect(followTarget)
 				else
 					local d = position - start
-					frame.Position = origin + UDim2.fromOffset(d.X, d.Y)
+					targetDelta = Vector2.new(d.X, d.Y)
 				end
+			end, function()
+				dragActive = false
 			end)
 		end
 
