@@ -75,6 +75,21 @@ local function handlePointer(position, previousStack)
 		return
 	end
 
+	-- A control inside a parent popup may have opened a child during this same
+	-- click. Keep that new child instead of treating the click as outside it.
+	for i = #stack, 1, -1 do
+		local isPrevious = false
+		for _, entry in ipairs(previousStack) do
+			if entry == stack[i] then
+				isPrevious = true
+				break
+			end
+		end
+		if not isPrevious and isInside(stack[i].anchor, x, y) then
+			return
+		end
+	end
+
 	-- Re-clicking a dropdown trigger closes that popup even when the full-screen
 	-- catcher prevents the trigger button itself from receiving the click.
 	for i = #active, 1, -1 do
