@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 
-	local Velo = { Flags = {}, Version = "1.2.3" }
+	local Velo = { Flags = {}, Version = "1.2.4" }
 
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -2128,9 +2128,13 @@ modules["window/appearance"] = function()
 			self.stage = stage(frame)
 		end
 		local stroke = frame:FindFirstChildOfClass("UIStroke")
+		local shadow = frame:FindFirstChildOfClass("UIShadow")
 		local low = self.home + UDim2.fromOffset(0, 18)
 		if not frame.Visible then
 			stroke.Transparency = 1
+			if shadow then
+				shadow.Transparency = 1
+			end
 			frame.Position = low
 			frame.Visible = true
 		end
@@ -2139,6 +2143,9 @@ modules["window/appearance"] = function()
 		tween(frame, { Position = visible and self.home or low }, time, Enum.EasingStyle.Quart, direction)
 		tween(self.stage, { GroupTransparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
 		tween(stroke, { Transparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+		if shadow then
+			tween(shadow, { Transparency = visible and 0.62 or 1 }, time, Enum.EasingStyle.Sine, direction)
+		end
 		task.delay(time + 0.05, function()
 			if self.turn ~= turn or not self.stage then
 				return
@@ -2167,6 +2174,7 @@ modules["window/appearance"] = function()
 	function Window:Minimize()
 		self:SetVisibility(false)
 	end
+
 end
 
 modules["window/configuration"] = function()
