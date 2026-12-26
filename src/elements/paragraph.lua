@@ -10,7 +10,7 @@ function Container:CreateParagraph(options)
 	right:Destroy()
 
 	local title = label(row, options.Title, 14, "text", {
-		Position = UDim2.fromOffset(0, 16),
+		Position = UDim2.fromOffset(0, 4),
 		Size = UDim2.new(1, -6, 0, 20),
 	})
 	local body = label(row, options.Content, 13, "sub", {
