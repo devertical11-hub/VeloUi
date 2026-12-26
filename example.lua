@@ -1,214 +1,286 @@
 local Velo = loadstring(game:HttpGet("https://raw.githubusercontent.com/smin0/VeloUi/main/Velo.lua"))()
-print("Velo version: " .. tostring(Velo.Version))
 
 local Window = Velo:CreateWindow({
-	Name = "Velo",
-	LoadingTitle = "Velo",
-	LoadingSubtitle = "Loading interface",
+	Name = "Velo UI Test",
+	LoadingTitle = "Velo UI Test",
+	LoadingSubtitle = "Interactive control showcase",
 	ToggleUIKeybind = "Shift",
 	SearchKeybind = "K",
 	Background = true,
 	ConfigurationSaving = {
 		Enabled = true,
-		FolderName = "Velo",
-		FileName = "config",
+		FolderName = "VeloUITest",
+		FileName = "example",
 	},
-	Profiles = { "default", "profile 2" },
+	Profiles = { "default", "alternate" },
 })
 
-local function keyOptions(container, prefix)
-	container:CreateKeybind({
-		Name = "Keybind",
-		CurrentKeybind = "None",
-		Flag = prefix .. "_key",
-	})
-	container:CreateDropdown({
-		Name = "Mode",
-		Options = { "Hold", "Toggle", "Always" },
-		CurrentOption = "Hold",
-		Flag = prefix .. "_mode",
-	})
+local order = {
+	"Switch",
+	"Checkbox",
+	"Choice",
+	"Multi-select",
+	"Slider",
+	"Text input",
+	"Keybind",
+	"Color",
+	"Popup dropdown",
+	"Popup color",
+	"Popup checkbox",
+	"Theme",
+	"Graphic background",
+	"Background opacity",
+}
+local values = {
+	Switch = false,
+	Checkbox = false,
+	Choice = "First",
+	["Multi-select"] = "Alpha",
+	Slider = 50,
+	["Text input"] = "Hello Velo",
+	Keybind = "F",
+	Color = "#FFFFFF",
+	["Popup dropdown"] = "One",
+	["Popup color"] = "#FF69B4",
+	["Popup checkbox"] = false,
+	Theme = "Dark",
+	["Graphic background"] = true,
+	["Background opacity"] = 40,
+}
+
+local function display(value)
+	if typeof(value) == "Color3" then
+		return "#" .. string.upper(value:ToHex())
+	elseif type(value) == "table" then
+		return table.concat(value, ", ")
+	end
+	return tostring(value)
 end
 
-local targetParts = { "Head", "Torso" }
-
-local function addTargetPart(tab, flag)
-	tab:CreateDropdown({
-		Name = "Target Part",
-		Options = targetParts,
-		CurrentOption = "Head",
-		Flag = flag,
+local livePreview
+local lastAction
+local function update(name, value)
+	values[name] = value
+	local lines = {}
+	for _, key in ipairs(order) do
+		table.insert(lines, key .. ": " .. display(values[key]))
+	end
+	livePreview:Set({
+		Title = "Current values",
+		Content = table.concat(lines, "\n"),
 	})
+	lastAction:Set("Last changed: " .. name .. " → " .. display(value))
 end
 
-Window:CreateTabGroup("Aimbot")
-local AimbotTab = Window:CreateTab("Aimbot", "target")
-
-AimbotTab:CreateSection("Aimbot", "Left")
-local Aimbot = AimbotTab:CreateToggle({ Name = "Aimbot", Flag = "aimbot_enabled" })
-local AimbotOptions = Aimbot:AddOptions()
-keyOptions(AimbotOptions, "aimbot")
-AimbotOptions:CreateSlider({ Name = "FOV Radius", Range = { 0, 360 }, Suffix = "°", CurrentValue = 128, Flag = "aimbot_fov" })
-AimbotOptions:CreateColorPicker({ Name = "FOV Color", Color = Color3.fromRGB(255, 255, 255), Flag = "aimbot_fov_color" })
-AimbotOptions:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_show_fov" })
-AimbotOptions:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_fov_filled" })
-AimbotOptions:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "aimbot_fov_thickness" })
-AimbotTab:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_visibility" })
-AimbotTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = "aimbot_team" })
-addTargetPart(AimbotTab, "aimbot_target_part")
-AimbotTab:CreateSlider({ Name = "Smoothness", Range = { 0, 100 }, Suffix = "%", CurrentValue = 80, Flag = "aimbot_smoothness" })
-
-AimbotTab:CreateSection("Silent Aim", "Right")
-local SilentAim = AimbotTab:CreateToggle({ Name = "Silent Aim", Flag = "silent_aim_enabled" })
-local SilentOptions = SilentAim:AddOptions()
-keyOptions(SilentOptions, "silent_aim")
-SilentOptions:CreateSlider({ Name = "FOV Radius", Range = { 0, 360 }, Suffix = "°", CurrentValue = 128, Flag = "silent_aim_fov" })
-SilentOptions:CreateColorPicker({ Name = "FOV Color", Color = Color3.fromRGB(255, 255, 255), Flag = "silent_aim_fov_color" })
-SilentOptions:CreateToggle({ Name = "Show FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_show_fov" })
-SilentOptions:CreateToggle({ Name = "Filled FOV", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_fov_filled" })
-SilentOptions:CreateSlider({ Name = "FOV Thickness", Range = { 1, 5 }, Suffix = "px", CurrentValue = 1, Flag = "silent_aim_fov_thickness" })
-AimbotTab:CreateToggle({ Name = "Ignore Walls", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_ignore_walls" })
-AimbotTab:CreateToggle({ Name = "Visibility Check", Style = "Checkbox", CurrentValue = false, Flag = "silent_aim_visibility" })
-addTargetPart(AimbotTab, "silent_aim_target_part")
-AimbotTab:CreateSlider({ Name = "Hit Chance", Range = { 0, 100 }, Suffix = "%", CurrentValue = 100, Flag = "silent_aim_hit_chance" })
-
-AimbotTab:CreateSection("Triggerbot", "Left")
-local Triggerbot = AimbotTab:CreateToggle({ Name = "Triggerbot", Flag = "triggerbot_enabled" })
-local TriggerOptions = Triggerbot:AddOptions()
-keyOptions(TriggerOptions, "triggerbot")
-addTargetPart(TriggerOptions, "triggerbot_target_part")
-AimbotTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", CurrentValue = false, Flag = "triggerbot_team" })
-AimbotTab:CreateSlider({ Name = "Delay", Range = { 0, 1000 }, Suffix = "ms", CurrentValue = 0, Flag = "triggerbot_delay" })
-AimbotTab:CreateToggle({ Name = "Burst", Style = "Checkbox", CurrentValue = false, Flag = "triggerbot_burst" })
-
-Window:CreateTabGroup("Visuals")
-local ESPTab = Window:CreateTab("ESP", "list")
-ESPTab:CreateSection("Player ESP", "Left")
-ESPTab:CreateToggle({ Name = "ESP", Flag = "esp_enabled" })
-ESPTab:CreateToggle({ Name = "Boxes", Style = "Checkbox", Flag = "esp_boxes" })
-ESPTab:CreateToggle({ Name = "Names", Style = "Checkbox", Flag = "esp_names" })
-ESPTab:CreateToggle({ Name = "Distance", Style = "Checkbox", Flag = "esp_distance" })
-ESPTab:CreateToggle({ Name = "Health Bar", Style = "Checkbox", Flag = "esp_health" })
-ESPTab:CreateToggle({ Name = "Team Check", Style = "Checkbox", Flag = "esp_team" })
-ESPTab:CreateSection("ESP Appearance", "Right")
-ESPTab:CreateSlider({ Name = "Max Distance", Range = { 50, 2000 }, Suffix = "m", CurrentValue = 1000, Flag = "esp_distance_limit" })
-ESPTab:CreateSlider({ Name = "Text Size", Range = { 10, 24 }, Suffix = "px", CurrentValue = 14, Flag = "esp_text_size" })
-ESPTab:CreateColorPicker({ Name = "ESP Color", Color = Color3.fromRGB(255, 255, 255), Flag = "esp_color" })
-ESPTab:CreateColorPicker({ Name = "Visible Color", Color = Color3.fromRGB(80, 255, 120), Flag = "esp_visible_color" })
-ESPTab:CreateColorPicker({ Name = "Hidden Color", Color = Color3.fromRGB(255, 80, 80), Flag = "esp_hidden_color" })
-local VisualsTab = Window:CreateTab("Visuals", "brush")
-VisualsTab:CreateSection("Cosmetic Changer", "Left")
-VisualsTab:CreateToggle({ Name = "Cosmetic Changer", Flag = "cosmetic_enabled" })
-VisualsTab:CreateDropdown({
-	Name = "Category",
-	Options = { "Weapons", "Character", "Accessories", "Emotes" },
-	CurrentOption = "Weapons",
-	Flag = "cosmetic_category",
+Window:CreateTabGroup("Test")
+local Overview = Window:CreateTab("Overview", "home")
+Overview:CreateSection("Live test output", "Left")
+livePreview = Overview:CreateParagraph({
+	Title = "Current values",
+	Content = "Change any control on the Controls tab.",
 })
-VisualsTab:CreateDropdown({
-	Name = "Preset",
-	Options = { "Default", "Crimson", "Arctic", "Neon", "Gold" },
-	CurrentOption = "Default",
-	Flag = "cosmetic_preset",
+lastAction = Overview:CreateLabel("Last changed: none")
+Overview:CreateButton({
+	Name = "Send test notification",
+	Text = "Notify",
+	Callback = function()
+		update("Notification", "Sent")
+		Velo:Notify({ Title = "Velo UI Test", Content = "Button callback ran successfully." })
+	end,
 })
-VisualsTab:CreateColorPicker({
-	Name = "Custom Color",
+Overview:CreateButton({
+	Name = "Minimize window",
+	Text = "Hide",
+	Callback = function()
+		lastAction:Set("Last action: window minimized; press Shift to restore.")
+		Window:Minimize()
+	end,
+})
+Overview:CreateSection("Test guide", "Right")
+Overview:CreateParagraph({
+	Title = "What to try",
+	Content = "Use the Controls tab to test toggles, sliders, text input, keybinds, colors, and both dropdown modes. Open Popup Test, then try its dropdown and color picker without closing the parent popup.",
+})
+
+Window:CreateTabGroup("Widgets")
+local Controls = Window:CreateTab("Controls", "sliders")
+Controls:CreateSection("Basic controls", "Left")
+Controls:CreateToggle({
+	Name = "Switch",
+	CurrentValue = false,
+	Callback = function(value)
+		update("Switch", value)
+	end,
+})
+Controls:CreateToggle({
+	Name = "Checkbox",
+	Style = "Checkbox",
+	CurrentValue = false,
+	Callback = function(value)
+		update("Checkbox", value)
+	end,
+})
+Controls:CreateDropdown({
+	Name = "Single choice",
+	Options = { "First", "Second", "Third" },
+	CurrentOption = "First",
+	Callback = function(option)
+		update("Choice", option[1])
+	end,
+})
+Controls:CreateSlider({
+	Name = "Slider",
+	Range = { 0, 100 },
+	Increment = 1,
+	Suffix = "%",
+	CurrentValue = 50,
+	Callback = function(value)
+		update("Slider", value)
+	end,
+})
+Controls:CreateSection("Text and color", "Right")
+Controls:CreateInput({
+	Name = "Text input",
+	CurrentValue = "Hello Velo",
+	PlaceholderText = "Type and press Enter",
+	Callback = function(value)
+		update("Text input", value)
+	end,
+})
+Controls:CreateKeybind({
+	Name = "Keybind",
+	CurrentKeybind = "F",
+	OnChanged = function(value)
+		update("Keybind", value)
+	end,
+})
+Controls:CreateColorPicker({
+	Name = "Color picker",
 	Color = Color3.fromRGB(255, 255, 255),
-	Flag = "cosmetic_color",
-})
-VisualsTab:CreateToggle({ Name = "Preview", Style = "Checkbox", CurrentValue = true, Flag = "cosmetic_preview" })
-VisualsTab:CreateButton({
-	Name = "Apply cosmetics",
-	Text = "Apply",
-	Callback = function()
-		Velo:Notify({ Title = "Cosmetic settings selected" })
+	Callback = function(color)
+		update("Color", color)
 	end,
 })
-VisualsTab:CreateButton({
-	Name = "Reset cosmetics",
-	Text = "Reset",
+Controls:CreateSection("Multi-select and refresh", "Left")
+local multiDropdown = Controls:CreateDropdown({
+	Name = "Multi-select",
+	Options = { "Alpha", "Beta", "Gamma" },
+	CurrentOption = { "Alpha" },
+	MultipleOptions = true,
+	Callback = function(option)
+		update("Multi-select", option)
+	end,
+})
+Controls:CreateButton({
+	Name = "Refresh choices",
+	Text = "Refresh",
 	Callback = function()
-		Velo:Notify({ Title = "Cosmetic settings reset" })
+		multiDropdown:Refresh({ "Alpha", "Beta", "Gamma", "Delta" })
+		update("Multi-select", multiDropdown.CurrentOption)
 	end,
 })
 
-local WorldTab = Window:CreateTab("World", "sliders")
-WorldTab:CreateSection("Environment", "Left")
-WorldTab:CreateToggle({ Name = "Fullbright", Flag = "fullbright" })
-WorldTab:CreateToggle({ Name = "No Fog", Flag = "no_fog" })
-WorldTab:CreateToggle({ Name = "Night Mode", Flag = "night_mode" })
-WorldTab:CreateSlider({ Name = "Time of Day", Range = { 0, 24 }, Suffix = "h", CurrentValue = 14, Flag = "time_of_day" })
-WorldTab:CreateSlider({ Name = "Field of View", Range = { 40, 120 }, Suffix = "°", CurrentValue = 70, Flag = "world_fov" })
-WorldTab:CreateSection("Crosshair", "Right")
-WorldTab:CreateToggle({ Name = "Crosshair", Flag = "crosshair" })
-WorldTab:CreateToggle({ Name = "Recoil Crosshair", Flag = "crosshair_recoil" })
-WorldTab:CreateSlider({ Name = "Crosshair Size", Range = { 2, 30 }, Suffix = "px", CurrentValue = 8, Flag = "crosshair_size" })
-WorldTab:CreateSlider({ Name = "Crosshair Gap", Range = { 0, 20 }, Suffix = "px", CurrentValue = 4, Flag = "crosshair_gap" })
-WorldTab:CreateColorPicker({ Name = "Crosshair Color", Color = Color3.fromRGB(255, 255, 255), Flag = "crosshair_color" })
-
-Window:CreateTabGroup("Config")
-local ConfigTab = Window:CreateTab("Config", "settings")
-ConfigTab:CreateSection("Profiles", "Left")
-ConfigTab:CreateDropdown({
-	Name = "Active profile",
-	Options = { "default", "profile 2" },
-	CurrentOption = Window.profile or "default",
-	Callback = function(options)
-		Window.profile = options[1]
-		Window:LoadConfiguration()
+Window:CreateTabGroup("Popups")
+local PopupTest = Window:CreateTab("Popup Test", "drop")
+PopupTest:CreateSection("Nested popup test", "Left")
+local popupToggle = PopupTest:CreateToggle({
+	Name = "Open options",
+	Callback = function(value)
+		update("Popup", value and "Options opened" or "Options closed")
 	end,
 })
-ConfigTab:CreateSection("Configuration", "Right")
-ConfigTab:CreateButton({
-	Name = "Save configuration",
-	Text = "Save",
-	Callback = function()
-		Window:SaveConfiguration()
-		Velo:Notify({ Title = "Configuration saved" })
+local popupOptions = popupToggle:AddOptions()
+popupOptions:CreateDropdown({
+	Name = "Dropdown inside popup",
+	Options = { "One", "Two", "Three" },
+	CurrentOption = "One",
+	Callback = function(option)
+		update("Popup dropdown", option[1])
 	end,
 })
-ConfigTab:CreateButton({
-	Name = "Load configuration",
-	Text = "Load",
-	Callback = function()
-		local loaded = Window:LoadConfiguration()
-		Velo:Notify({ Title = loaded and "Configuration loaded" or "No saved configuration" })
+popupOptions:CreateColorPicker({
+	Name = "Color picker inside popup",
+	Color = Color3.fromRGB(255, 105, 180),
+	Callback = function(color)
+		update("Popup color", color)
 	end,
 })
-ConfigTab:CreateButton({
-	Name = "Reset configuration",
-	Text = "Reset",
-	Callback = function()
-		Window:ResetConfiguration()
-		Velo:Notify({ Title = "Configuration reset" })
+popupOptions:CreateToggle({
+	Name = "Checkbox inside popup",
+	Style = "Checkbox",
+	CurrentValue = false,
+	Callback = function(value)
+		update("Popup checkbox", value)
 	end,
+})
+popupOptions:CreateSlider({
+	Name = "Slider inside popup",
+	Range = { 0, 10 },
+	CurrentValue = 5,
+	Callback = function(value)
+		update("Popup slider", value)
+	end,
+})
+PopupTest:CreateParagraph({
+	Title = "Nested controls",
+	Content = "Open the options with the ••• button. Test the dropdown and color picker inside it; the parent popup should stay open.",
 })
 
-local InterfaceTab = Window:CreateTab("Interface", "brush")
-InterfaceTab:CreateSection("Theme", "Left")
-InterfaceTab:CreateDropdown({
+Window:CreateTabGroup("Settings")
+local Settings = Window:CreateTab("Settings", "settings")
+Settings:CreateSection("Theme and background", "Left")
+Settings:CreateDropdown({
 	Name = "Theme",
 	Options = { "Dark", "Light", "Amethyst", "Ocean", "Green", "Amber" },
 	CurrentOption = "Dark",
-	Callback = function(options)
-		Window:SetTheme(options[1])
+	Callback = function(option)
+		Window:SetTheme(option[1])
+		update("Theme", option[1])
 	end,
 })
-InterfaceTab:CreateSection("Background", "Right")
-InterfaceTab:CreateToggle({
+Settings:CreateToggle({
 	Name = "Graphic background",
 	CurrentValue = true,
-	Callback = function(enabled)
-		Window:SetBackground(enabled)
+	Callback = function(value)
+		Window:SetBackground(value)
+		update("Graphic background", value)
 	end,
 })
-InterfaceTab:CreateSlider({
+Settings:CreateSlider({
 	Name = "Background opacity",
 	Range = { 0, 100 },
 	Suffix = "%",
 	CurrentValue = 40,
 	Callback = function(value)
 		Window:SetBackgroundTransparency(value / 100)
+		update("Background opacity", value)
+	end,
+})
+Settings:CreateSection("Configuration", "Right")
+Settings:CreateButton({
+	Name = "Save configuration",
+	Text = "Save",
+	Callback = function()
+		Window:SaveConfiguration()
+		Velo:Notify({ Title = "Test settings saved" })
+	end,
+})
+Settings:CreateButton({
+	Name = "Load configuration",
+	Text = "Load",
+	Callback = function()
+		local loaded = Window:LoadConfiguration()
+		Velo:Notify({
+			Title = loaded and "Test settings loaded" or "No saved test settings",
+		})
+	end,
+})
+Settings:CreateButton({
+	Name = "Reset configuration",
+	Text = "Reset",
+	Callback = function()
+		Window:ResetConfiguration()
+		Velo:Notify({ Title = "Test settings reset" })
 	end,
 })
 
