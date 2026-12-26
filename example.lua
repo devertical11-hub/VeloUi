@@ -228,7 +228,7 @@ popupOptions:CreateSlider({
 })
 PopupTest:CreateParagraph({
 	Title = "Quick test",
-	Content = "Open •••. Test Dropdown and Color.",
+	Content = "Try the dropdown and color picker here. The parent popup should stay open.",
 })
 
 
