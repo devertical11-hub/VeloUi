@@ -74,9 +74,13 @@ function Window:_animate(visible)
 		self.stage = stage(frame)
 	end
 	local stroke = frame:FindFirstChildOfClass("UIStroke")
+	local shadow = frame:FindFirstChildOfClass("UIShadow")
 	local low = self.home + UDim2.fromOffset(0, 18)
 	if not frame.Visible then
 		stroke.Transparency = 1
+		if shadow then
+			shadow.Transparency = 1
+		end
 		frame.Position = low
 		frame.Visible = true
 	end
@@ -85,6 +89,9 @@ function Window:_animate(visible)
 	tween(frame, { Position = visible and self.home or low }, time, Enum.EasingStyle.Quart, direction)
 	tween(self.stage, { GroupTransparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
 	tween(stroke, { Transparency = visible and 0 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	if shadow then
+		tween(shadow, { Transparency = visible and 0.62 or 1 }, time, Enum.EasingStyle.Sine, direction)
+	end
 	task.delay(time + 0.05, function()
 		if self.turn ~= turn or not self.stage then
 			return
