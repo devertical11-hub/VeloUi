@@ -40,7 +40,7 @@ function Container:CreateParagraph(options)
 			end
 			local bodyHeight = math.ceil(body.TextBounds.Y)
 			-- Keep equal 16px spacing around the paragraph content.
-			local height = math.max(44, 46 + bodyHeight) + 8
+			local height = math.max(44, 46 + bodyHeight) + 5
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
