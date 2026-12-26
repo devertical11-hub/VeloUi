@@ -1,7 +1,7 @@
 local new = import("util/create")
 
 local function corner(obj, radius)
-	new("UICorner", { CornerRadius = UDim.new(0, radius or 10) }, obj)
+	new("UICorner", { CornerRadius = typeof(radius) == "UDim" and radius or UDim.new(0, radius or 10) }, obj)
 end
 
 local function stroke(obj, key)
