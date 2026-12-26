@@ -3,7 +3,7 @@ local base = import("elements/container")
 local Container, element = base.Container, base.element
 
 function Container:CreateDivider()
-	local row = self:_row("", 14)
+	local row = self:_row("", 1)
 	for _, info in ipairs(self.rows) do
 		if info.frame == row then
 			info.divider = true
