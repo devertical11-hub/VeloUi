@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 
-	local Velo = { Flags = {}, Version = "1.2.1" }
+	local Velo = { Flags = {}, Version = "1.2.2" }
 
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1372,9 +1372,12 @@ modules["elements/slider"] = function()
 		local step = options.Increment or 1
 		local track = new("TextButton", { Size = UDim2.fromOffset(80, 16), Theme = { BackgroundColor3 = "edge" } }, right)
 		corner(track, 6)
-		local clip = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 1, ClipsDescendants = true }, track)
-		local fill = new("Frame", { Size = UDim2.fromOffset(80, 16), Theme = { BackgroundColor3 = "accent" } }, clip)
-		corner(fill, 6)
+		local clip = new("Frame", {
+			Size = UDim2.fromScale(0, 1),
+			Theme = { BackgroundColor3 = "accent" },
+		}, track)
+		corner(clip, 6)
+		local fill = clip
 		local value = textbox(right, "", "", 56)
 
 		local function show()
@@ -1419,6 +1422,7 @@ modules["elements/slider"] = function()
 		register(window, obj, options)
 		return obj
 	end
+
 end
 
 modules["elements/input"] = function()
