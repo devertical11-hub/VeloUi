@@ -63,7 +63,11 @@ local function update(name, value)
 		Title = "Current values",
 		Content = table.concat(lines, "\n"),
 	})
-	lastAction:Set("Last changed: " .. name .. " → " .. display(value))
+	local action = name .. ": " .. display(value)
+	if #action > 40 then
+		action = string.sub(action, 1, 37) .. "..."
+	end
+	lastAction:Set({ Title = "Last action", Content = action })
 end
 
 Window:CreateTabGroup("Test")
@@ -73,7 +77,7 @@ livePreview = Overview:CreateParagraph({
 	Title = "Current values",
 	Content = "Change any control on the Controls tab.",
 })
-lastAction = Overview:CreateLabel("Last changed: none")
+lastAction = Overview:CreateParagraph({ Title = "Last action", Content = "None yet" })
 Overview:CreateButton({
 	Name = "Send test notification",
 	Text = "Notify",
@@ -86,7 +90,7 @@ Overview:CreateButton({
 	Name = "Minimize window",
 	Text = "Hide",
 	Callback = function()
-		lastAction:Set("Last action: window minimized; press Shift to restore.")
+		lastAction:Set({ Title = "Last action", Content = "Minimized. Press Shift to reopen." })
 		Window:Minimize()
 	end,
 })
