@@ -14,7 +14,7 @@ function Container:CreateParagraph(options)
 		Size = UDim2.new(1, -6, 0, 20),
 	})
 	local body = label(row, options.Content, 13, "sub", {
-		Position = UDim2.fromOffset(0, 26),
+		Position = UDim2.fromOffset(0, 34),
 		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
@@ -39,8 +39,8 @@ function Container:CreateParagraph(options)
 				return
 			end
 			local bodyHeight = math.ceil(body.TextBounds.Y)
-			-- Keep 4px above the title and 5px below the wrapped body.
-			local height = 31 + bodyHeight
+			-- Keep 4px above the title, 8px between labels, and 5px below the body.
+			local height = 39 + bodyHeight
 			if info then
 				info.height = height
 				if info.match ~= false and not info.hidden then
