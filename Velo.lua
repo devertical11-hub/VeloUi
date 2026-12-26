@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.26" }
+	local Velo = { Flags = {}, Version = "1.2.25" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1993,11 +1993,11 @@ modules["elements/paragraph"] = function()
 		right:Destroy()
 	
 		local title = label(row, options.Title, 14, "text", {
-			Position = UDim2.fromOffset(0, 4),
+			Position = UDim2.fromOffset(0, 15),
 			Size = UDim2.new(1, -6, 0, 20),
 		})
 		local body = label(row, options.Content, 13, "sub", {
-			Position = UDim2.fromOffset(0, 26),
+			Position = UDim2.fromOffset(0, 38),
 			Size = UDim2.new(1, -6, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			TextWrapped = true,
@@ -2022,8 +2022,8 @@ modules["elements/paragraph"] = function()
 					return
 				end
 				local bodyHeight = math.ceil(body.TextBounds.Y)
-				-- Keep 4px above the title and 5px below the wrapped body.
-				local height = math.max(44, 31 + bodyHeight)
+				-- Keep equal 16px spacing around the paragraph content.
+				local height = math.max(44, 46 + bodyHeight) + 5
 				if info then
 					info.height = height
 					if info.match ~= false and not info.hidden then
