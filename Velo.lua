@@ -60,7 +60,7 @@ modules["core/library"] = function()
 	local themes = import("config/themes")
 	local icons = import("config/icons")
 	
-	local Velo = { Flags = {}, Version = "1.2.10" }
+	local Velo = { Flags = {}, Version = "1.2.11" }
 	
 	Velo.Themes = themes
 	Velo.AssetsURL = "https://raw.githubusercontent.com/smin0/VeloUi/main/assets/"
@@ -1115,6 +1115,24 @@ modules["elements/container"] = function()
 		end
 	end
 	
+	local function updateLines(rows)
+		local visible = {}
+		for _, info in ipairs(rows) do
+			info.line.Visible = false
+			if info.match ~= false then
+				table.insert(visible, info)
+			end
+		end
+		for i, info in ipairs(visible) do
+			local previous, following = visible[i - 1], visible[i + 1]
+			if info.divider then
+				info.line.Visible = previous ~= nil and following ~= nil
+			else
+				info.line.Visible = previous ~= nil and not previous.divider
+			end
+		end
+	end
+	
 	function Container:_row(name, height)
 		local row = new("Frame", { Size = UDim2.new(1, 0, 0, height or 44), BackgroundTransparency = 1, ClipsDescendants = true }, self:_card())
 		row.LayoutOrder = #row.Parent:GetChildren()
@@ -1129,8 +1147,8 @@ modules["elements/container"] = function()
 			BackgroundTransparency = 1,
 		}, row)
 		list(right, 6, true, Enum.HorizontalAlignment.Right)
-		table.insert(self.rows, { frame = row, line = line, name = string.lower(name), height = height or 44 })
-		line.Visible = #self.rows > 1
+		table.insert(self.rows, { frame = row, line = line, name = string.lower(name), height = height or 44, match = true })
+		updateLines(self.rows)
 		return row, right, left, text
 	end
 	
@@ -1193,7 +1211,7 @@ modules["elements/container"] = function()
 		return self
 	end
 	
-	return { Container = Container, element = element, register = register, changed = changed }
+	return { Container = Container, element = element, register = register, changed = changed, updateLines = updateLines }
 	
 end
 modules["window/background"] = function()
@@ -1976,16 +1994,22 @@ end
 
 modules["elements/divider"] = function()
 	local base = import("elements/container")
-
+	
 	local Container, element = base.Container, base.element
-
+	
 	function Container:CreateDivider()
 		local row = self:_row("", 14)
-		local obj = element(self, { Name = "" }, row)
-		return obj
+		for _, info in ipairs(self.rows) do
+			if info.frame == row then
+				info.divider = true
+				break
+			end
+		end
+		base.updateLines(self.rows)
+		return element(self, { Name = "" }, row)
 	end
+	
 end
-
 modules["window/tabs"] = function()
 	local Window = import("window/base")
 	local base = import("elements/container")
@@ -2166,8 +2190,9 @@ end
 
 modules["window/search"] = function()
 	local Window = import("window/base")
+	local elements = import("elements/container")
 	local tween = import("util/tween")
-
+	
 	function Window:_filter()
 		local tab = self.selected
 		if not tab then
@@ -2185,7 +2210,7 @@ modules["window/search"] = function()
 					any = true
 				end
 				tween(info.frame, { Size = UDim2.new(1, 0, 0, match and info.height or 0) })
-				info.line.Visible = match
+				info.match = match
 				if not match then
 					task.delay(0.22, function()
 						if info.frame.Size.Y.Offset < 1 then
@@ -2196,18 +2221,12 @@ modules["window/search"] = function()
 			end
 			section.frame.Visible = any or #section.rows == 0
 			found = found or section.frame.Visible
-			local first = true
-			for _, info in ipairs(section.rows) do
-				if info.line.Visible then
-					info.line.Visible = not first
-					first = false
-				end
-			end
+			elements.updateLines(section.rows)
 		end
 		self.empty.Visible = query ~= "" and not found
 	end
+	
 end
-
 modules["window/appearance"] = function()
 	local Velo = import("core/library")
 	local painter = import("core/theme")
