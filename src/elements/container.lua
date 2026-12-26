@@ -32,7 +32,7 @@ function Container:_row(name, height)
 	local row = new("Frame", { Size = UDim2.new(1, 0, 0, height or 44), BackgroundTransparency = 1, ClipsDescendants = true }, self:_card())
 	row.LayoutOrder = #row.Parent:GetChildren()
 	local line = new("Frame", { Size = UDim2.new(1, 0, 0, 1), Theme = { BackgroundColor3 = "line" } }, row)
-	local left = new("Frame", { Size = UDim2.new(0.55, 0, 1, 0), BackgroundTransparency = 1 }, row)
+	local left = new("Frame", { Size = UDim2.new(0.55, 0, 1, 0), BackgroundTransparency = 1, ClipsDescendants = true }, row)
 	list(left, 6, true)
 	local text = label(left, name, 15, "text", { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X })
 	local right = new("Frame", {
